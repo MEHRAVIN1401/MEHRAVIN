@@ -1,50 +1,104 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ME</title>
+<title>MEHRAVIN | مهراوین</title>
+
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  font-family: sans-serif;
+  font-family: Tahoma, sans-serif;
   background: #f4f8ff;
-  color: #18345b;
+  color: #17345c;
   text-align: center;
 }
+
 header {
   background: white;
+  padding: 25px;
+  box-shadow: 0 3px 15px #dce8f8;
+}
+
+h1 {
+  color: #1769aa;
+  font-size: 34px;
+}
+
+.container {
   padding: 35px 20px;
-  box-shadow: 0 3px 15px #dce7f5;
 }
+
+.card {
+  background: white;
+  max-width: 430px;
+  margin: 25px auto;
+  padding: 30px 20px;
+  border-radius: 22px;
+  box-shadow: 0 8px 25px #dce8f8;
+}
+
 .logo {
-  font-size: 48px;
-  font-weight: bold;
-  color: #2475db;
-  letter-spacing: 5px;
+  font-size: 55px;
+  color: #247ac2;
 }
-main { padding: 45px 20px; }
-h1 { font-size: 27px; }
-p { color: #71839b; }
+
+p {
+  line-height: 2;
+}
+
 button {
-  background: #2475db;
+  background: #1769aa;
   color: white;
-  border: 0;
-  padding: 15px 45px;
+  border: none;
+  padding: 14px 30px;
   border-radius: 12px;
-  font-size: 17px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+footer {
+  padding: 25px;
+  color: #7892ad;
 }
 </style>
 </head>
+
 <body>
+
 <header>
-  <div class="logo">ME</div>
-  <p>SMART • MODERN • PREMIUM</p>
+  <h1>MEHRAVIN</h1>
+  <p>دستیار شخصی هوش فارسی</p>
 </header>
-<main>
-  <h1>به دنیای ME خوش آمدید</h1>
-  <p>یک تجربه متفاوت، هوشمند و مدرن</p>
-  <button>شروع کنید</button>
-</main>
+
+<div class="container">
+  <div class="card">
+    <div class="logo">✦</div>
+    <h2>سلام، من مهراوین هستم</h2>
+    <p>
+      همراه هوشمند شما برای اندیشه،
+      یادگیری و ساختن آینده‌ای بهتر.
+    </p>
+    <button onclick="welcome()">
+      شروع گفتگو
+    </button>
+  </div>
+</div>
+
+<footer>
+  MEHRAVIN © 2026
+</footer>
+
+<script>
+function welcome() {
+  alert("به مهراوین خوش آمدید 🤍");
+}
+</script>
+
 </body>
-</html> 
+</html>
