@@ -4,101 +4,133 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MEHRAVIN | مهراوین</title>
+<meta name="theme-color" content="#1268c5">
+<title>MEHRAVIN</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Tahoma,Arial,sans-serif;
+ background:linear-gradient(160deg,#eaf5ff,#ffffff);
+ color:#173451;
+ min-height:100vh;
 }
-
-body {
-  margin: 0;
-  font-family: Tahoma, sans-serif;
-  background: #f4f8ff;
-  color: #17345c;
-  text-align: center;
+header{
+ background:linear-gradient(135deg,#0755a8,#238de0);
+ color:white;
+ padding:35px 22px 45px;
+ border-radius:0 0 35px 35px;
+ text-align:center;
 }
-
-header {
-  background: white;
-  padding: 25px;
-  box-shadow: 0 3px 15px #dce8f8;
+.logo{
+ width:76px;height:76px;
+ margin:auto;
+ border:2px solid #ffffffaa;
+ border-radius:25px;
+ display:grid;place-items:center;
+ font-size:35px;
+ background:#ffffff22;
 }
-
-h1 {
-  color: #1769aa;
-  font-size: 34px;
+h1{font-size:27px;letter-spacing:2px;margin:15px 0 5px}
+.subtitle{font-size:13px;color:#e0efff}
+main{max-width:480px;margin:auto;padding:22px}
+.welcome{
+ background:white;
+ padding:23px;
+ border-radius:22px;
+ box-shadow:0 8px 25px #174c7712;
+ margin-top:-10px;
 }
-
-.container {
-  padding: 35px 20px;
+h2{font-size:19px;color:#1268c5}
+p{line-height:2;font-size:14px}
+.clock{
+ text-align:center;
+ color:#1268c5;
+ font-size:25px;
+ font-weight:bold;
+ margin:22px;
+ direction:ltr;
 }
-
-.card {
-  background: white;
-  max-width: 430px;
-  margin: 25px auto;
-  padding: 30px 20px;
-  border-radius: 22px;
-  box-shadow: 0 8px 25px #dce8f8;
+.card{
+ background:white;
+ border-radius:18px;
+ padding:18px;
+ margin:13px 0;
+ box-shadow:0 5px 18px #174c770c;
 }
-
-.logo {
-  font-size: 55px;
-  color: #247ac2;
+.card strong{color:#1268c5}
+footer{
+ text-align:center;
+ color:#7891a8;
+ font-size:12px;
+ padding:25px;
 }
-
-p {
-  line-height: 2;
-}
-
-button {
-  background: #1769aa;
-  color: white;
-  border: none;
-  padding: 14px 30px;
-  border-radius: 12px;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-footer {
-  padding: 25px;
-  color: #7892ad;
+button{
+ background:#1268c5;
+ color:white;
+ border:0;
+ border-radius:14px;
+ padding:14px;
+ width:100%;
+ font-size:15px;
+ margin-top:12px;
 }
 </style>
 </head>
 
 <body>
-
 <header>
-  <h1>MEHRAVIN</h1>
-  <p>دستیار شخصی هوش فارسی</p>
+ <div class="logo">✦</div>
+ <h1>MEHRAVIN</h1>
+ <div class="subtitle">دستیار شخصی هوش فارسی</div>
 </header>
 
-<div class="container">
-  <div class="card">
-    <div class="logo">✦</div>
-    <h2>سلام، من مهراوین هستم</h2>
-    <p>
-      همراه هوشمند شما برای اندیشه،
-      یادگیری و ساختن آینده‌ای بهتر.
-    </p>
-    <button onclick="welcome()">
-      شروع گفتگو
-    </button>
-  </div>
-</div>
+<main>
+ <div class="welcome">
+  <h2>سلام، خوش آمدی 🌹</h2>
+  <p>
+   من مهراوین هستم.
+   اینجا آغاز یک تجربه تازه از همراهی،
+   نظم و هوشمندی است.
+  </p>
+  <div class="clock" id="clock">--:--:--</div>
+  <button onclick="welcome()">شروع تجربه مهراوین</button>
+ </div>
+
+ <div class="card">
+  <strong>✦ دستیار هوشمند</strong>
+  <p>فضای گفت‌وگو با مهراوین؛ به‌زودی با اتصال هوش مصنوعی.</p>
+ </div>
+
+ <div class="card">
+  <strong>📊 مدیریت و تحلیل</strong>
+  <p>محیط اختصاصی برای بررسی اطلاعات و گزارش‌ها.</p>
+ </div>
+
+ <div class="card">
+  <strong>💙 همراه همیشگی</strong>
+  <p>مهراوین؛ با هدف ساده‌تر کردن کارهای روزمره.</p>
+ </div>
+</main>
 
 <footer>
-  MEHRAVIN © 2026
+ MEHRAVIN © 2026
+<br>
+ساخته شده با امید و هوشمندی
 </footer>
 
 <script>
-function welcome() {
-  alert("به مهراوین خوش آمدید 🤍");
+function updateClock(){
+ document.getElementById("clock").textContent=
+ new Date().toLocaleTimeString("fa-IR");
+}
+updateClock();
+setInterval(updateClock,1000);
+
+function welcome(){
+ alert("به مهراوین خوش آمدی!");
 }
 </script>
-
 </body>
 </html>
