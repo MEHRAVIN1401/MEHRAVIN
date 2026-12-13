@@ -11,6 +11,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>MEHRAVIN</title>
 
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+</script>
 <style>
 *{box-sizing:border-box}
 body{
