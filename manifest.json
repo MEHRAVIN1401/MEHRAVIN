@@ -1,0 +1,13 @@
+{
+  "id": "/",
+  "name": "MEHRAVIN",
+  "short_name": "MEHRAVIN",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eaf5ff",
+  "theme_color": "#1268c5"
+}
