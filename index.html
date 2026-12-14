@@ -11,118 +11,162 @@
 <meta name="theme-color" content="#1268c5">
 
 <link rel="manifest" href="/manifest.json">
-
 <link rel="icon" href="/favicon.ico">
 
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="MEHRAVIN">
-
 <style>
-*{box-sizing:border-box}
-
-body{
- margin:0;
- font-family:Tahoma,Arial,sans-serif;
- background:linear-gradient(160deg,#eaf5ff,#ffffff);
- color:#173451;
- min-height:100vh;
+* {
+  box-sizing: border-box;
 }
 
-header{
- background:linear-gradient(135deg,#0755a8,#238de0);
- color:white;
- padding:35px 22px 45px;
- border-radius:0 0 35px 35px;
- text-align:center;
+body {
+  margin: 0;
+  font-family: Tahoma, Arial, sans-serif;
+  background: linear-gradient(160deg,#eaf5ff,#ffffff);
+  color: #173451;
+  min-height: 100vh;
 }
 
-.logo{
- width:76px;
- height:76px;
- margin:auto;
- border:2px solid #ffffffaa;
- border-radius:25px;
- display:grid;
- place-items:center;
- font-size:35px;
- background:#ffffff22;
+header {
+  background: linear-gradient(135deg,#0755a8,#238de0);
+  color: white;
+  padding: 30px 20px 40px;
+  border-radius: 0 0 30px 30px;
+  text-align: center;
 }
 
-h1{
- font-size:27px;
- letter-spacing:2px;
- margin:15px 0 5px;
+.logo {
+  width: 70px;
+  height: 70px;
+  margin: auto;
+  border: 2px solid #ffffffaa;
+  border-radius: 23px;
+  display: grid;
+  place-items: center;
+  font-size: 35px;
+  background: #ffffff22;
 }
 
-.subtitle{
- font-size:13px;
- color:#e0efff;
+h1 {
+  font-size: 27px;
+  margin: 13px 0 5px;
 }
 
-main{
- max-width:480px;
- margin:auto;
- padding:22px;
+.subtitle {
+  font-size: 13px;
+  color: #e0efff;
 }
 
-.welcome{
- background:white;
- padding:23px;
- border-radius:22px;
- box-shadow:0 8px 25px #174c7712;
- margin-top:-10px;
+main {
+  max-width: 500px;
+  margin: auto;
+  padding: 20px;
 }
 
-h2{
- font-size:19px;
- color:#1268c5;
+.card {
+  background: white;
+  border-radius: 20px;
+  padding: 20px;
+  margin: 15px 0;
+  box-shadow: 0 5px 20px #174c7712;
 }
 
-p{
- line-height:2;
- font-size:14px;
+h2 {
+  font-size: 19px;
+  color: #1268c5;
 }
 
-.clock{
- text-align:center;
- color:#1268c5;
- font-size:25px;
- font-weight:bold;
- margin:22px;
- direction:ltr;
+p {
+  font-size: 14px;
+  line-height: 2;
 }
 
-.card{
- background:white;
- border-radius:18px;
- padding:18px;
- margin:13px 0;
- box-shadow:0 5px 18px #174c770c;
+.clock {
+  text-align: center;
+  color: #1268c5;
+  font-size: 24px;
+  font-weight: bold;
+  margin: 20px;
+  direction: ltr;
 }
 
-.card strong{
- color:#1268c5;
+.chat-box {
+  background: #f2f8ff;
+  border-radius: 16px;
+  padding: 12px;
+  min-height: 180px;
+  max-height: 350px;
+  overflow-y: auto;
 }
 
-footer{
- text-align:center;
- color:#7891a8;
- font-size:12px;
- padding:25px;
+.message {
+  padding: 12px;
+  border-radius: 14px;
+  margin: 10px 0;
+  font-size: 14px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
 }
 
-button{
- background:#1268c5;
- color:white;
- border:0;
- border-radius:14px;
- padding:14px;
- width:100%;
- font-size:15px;
- margin-top:12px;
- cursor:pointer;
+.bot {
+  background: white;
+  border: 1px solid #dcecff;
+  margin-left: 25px;
+}
+
+.user {
+  background: #1268c5;
+  color: white;
+  margin-right: 25px;
+}
+
+.input-area {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #cbdff2;
+  border-radius: 13px;
+  padding: 13px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+}
+
+input:focus {
+  border-color: #1268c5;
+}
+
+button {
+  background: #1268c5;
+  color: white;
+  border: 0;
+  border-radius: 13px;
+  padding: 13px 17px;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button:active {
+  opacity: .8;
+}
+
+.status {
+  color: #7891a8;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 12px;
+}
+
+footer {
+  text-align: center;
+  color: #7891a8;
+  font-size: 12px;
+  padding: 25px;
 }
 </style>
 </head>
@@ -130,79 +174,124 @@ button{
 <body>
 
 <header>
- <div class="logo">✦</div>
- <h1>MEHRAVIN</h1>
- <div class="subtitle">دستیار شخصی هوش فارسی</div>
+  <div class="logo">✦</div>
+  <h1>MEHRAVIN</h1>
+  <div class="subtitle">دستیار شخصی هوش فارسی</div>
 </header>
 
 <main>
 
- <div class="welcome">
-  <h2>سلام، خوش آمدی 🌹</h2>
+  <section class="card">
+    <h2>سلام، خوش آمدی 🌹</h2>
+    <p>
+      من مهراوین هستم.
+      آماده‌ام تا همراهت باشم و
+      تجربه‌ای تازه از هوشمندی بسازیم.
+    </p>
+    <div class="clock" id="clock">--:--:--</div>
+  </section>
 
-  <p>
-   من مهراوین هستم.
-   اینجا آغاز یک تجربه تازه از همراهی،
-   نظم و هوشمندی است.
-  </p>
+  <section class="card">
+    <h2>💬 گفت‌وگو با مهراوین</h2>
 
-  <div class="clock" id="clock">--:--:--</div>
+    <div class="chat-box" id="chatBox" aria-live="polite">
+      <div class="message bot">
+        سلام! من مهراوین هستم. 🌹
+        اتاق گفت‌وگوی من آماده است.
+        به‌زودی هوش مصنوعی واقعی من هم فعال می‌شود.
+      </div>
+    </div>
 
-  <button onclick="welcome()">
-   شروع تجربه مهراوین
-  </button>
- </div>
+    <div class="input-area">
+      <input
+        id="messageInput"
+        type="text"
+        placeholder="پیامت را بنویس..."
+        autocomplete="off"
+      >
+      <button id="sendButton">ارسال</button>
+    </div>
 
- <div class="card">
-  <strong>✦ دستیار هوشمند</strong>
-  <p>فضای گفت‌وگو با مهراوین؛ به‌زودی با اتصال هوش مصنوعی.</p>
- </div>
+    <div class="status">
+      نسخه آزمایشی ـ اتصال هوش مصنوعی در مرحله بعد
+    </div>
+  </section>
 
- <div class="card">
-  <strong>📊 مدیریت و تحلیل</strong>
-  <p>محیط اختصاصی برای بررسی اطلاعات و گزارش‌ها.</p>
- </div>
+  <section class="card">
+    <h2>✦ دستیار هوشمند</h2>
+    <p>محیط اختصاصی هوش مصنوعی مهراوین.</p>
+  </section>
 
- <div class="card">
-  <strong>💙 همراه همیشگی</strong>
-  <p>مهراوین؛ با هدف ساده‌تر کردن کارهای روزمره.</p>
- </div>
+  <section class="card">
+    <h2>📊 مدیریت و تحلیل</h2>
+    <p>فضای اختصاصی برای اطلاعات و گزارش‌ها.</p>
+  </section>
+
+  <section class="card">
+    <h2>💙 همراه همیشگی</h2>
+    <p>مهراوین؛ همراهی برای ساده‌تر شدن کارهای روزمره.</p>
+  </section>
 
 </main>
 
 <footer>
- MEHRAVIN © 2026
- <br>
- ساخته شده با امید و هوشمندی
+  MEHRAVIN © 2026
+  <br>
+  ساخته شده با امید و هوشمندی 🌹
 </footer>
 
 <script>
-function updateClock(){
- document.getElementById("clock").textContent =
- new Date().toLocaleTimeString("fa-IR");
+function updateClock() {
+  document.getElementById("clock").textContent =
+    new Date().toLocaleTimeString("fa-IR");
 }
 
 updateClock();
-setInterval(updateClock,1000);
+setInterval(updateClock, 1000);
 
-function welcome(){
- alert("به مهراوین خوش آمدی! 🌹");
+const input = document.getElementById("messageInput");
+const chatBox = document.getElementById("chatBox");
+const sendButton = document.getElementById("sendButton");
+
+function addMessage(text, type) {
+  const message = document.createElement("div");
+  message.className = "message " + type;
+  message.textContent = text;
+  chatBox.appendChild(message);
+  chatBox.scrollTop = chatBox.scrollHeight;
 }
-</script>
 
-<script>
-if ("serviceWorker" in navigator) {
- window.addEventListener("load", async () => {
-  try {
-   await navigator.serviceWorker.register("/sw.js");
-   console.log("Mehravin Service Worker registered");
-  } catch(error) {
-   console.error("Service Worker error:",error);
+function sendMessage() {
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  addMessage(text, "user");
+  input.value = "";
+
+  addMessage(
+    "پیامت دریافت شد! 🌹 اتصال هوش مصنوعی من هنوز فعال نشده است. این قابلیت را در مرحله بعد راه‌اندازی می‌کنیم.",
+    "bot"
+  );
+}
+
+sendButton.addEventListener("click", sendMessage);
+
+input.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    sendMessage();
   }
- });
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("/sw.js")
+      .catch(function(error) {
+        console.error("Service Worker error:", error);
+      });
+  });
 }
 </script>
 
 </body>
 </html>
-
