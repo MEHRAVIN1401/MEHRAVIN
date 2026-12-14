@@ -1,22 +1,14 @@
+
 {
-  "id": "./",
-  "name": "MEHRAVIN",
-  "short_name": "MEHRAVIN",
-  "description": "دستیار شخصی هوش فارسی",
-  "lang": "fa",
-  "dir": "rtl",
-  "start_url": "./",
-  "scope": "./",
+  "background_color": "#ffffff",
+  "dir": "ltr",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#eaf5ff",
+  "name": "MEHRAVIN",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "MEHRAVIN",
+  "start_url": "/",
   "theme_color": "#1268c5",
-  "icons": [
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ]
+  "id": "mehravin-1401",
+  "description": "MEHRAVIN - Your Personal AI Assistant"
 }
