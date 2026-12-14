@@ -1,14 +1,13 @@
-
 {
-  "background_color": "#ffffff",
-  "dir": "ltr",
-  "display": "standalone",
-  "name": "MEHRAVIN",
-  "orientation": "any",
-  "scope": "/",
-  "short_name": "MEHRAVIN",
+  "name": "Mehravin",
+  "short_name": "Mehravin",
+  "id": "/mehravin-1401",
   "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
   "theme_color": "#1268c5",
-  "id": "mehravin-1401",
-  "description": "MEHRAVIN - Your Personal AI Assistant"
+  "description": "Mehravin - Your personal AI assistant",
+  "dir": "rtl",
+  "lang": "fa"
 }
