@@ -4,22 +4,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MEHRAVIN</title>
+
+<meta name="description" content="مهراوین، دستیار شخصی هوشمند فارسی">
 <meta name="theme-color" content="#1268c5">
-<link rel="manifest" href="manifest.json">
+
+<link rel="manifest" href="/manifest.json">
+
+<link rel="icon" href="/favicon.ico">
+
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>MEHRAVIN</title>
+<meta name="apple-mobile-web-app-title" content="MEHRAVIN">
 
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
-  });
-}
-</script>
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  font-family:Tahoma,Arial,sans-serif;
@@ -27,6 +29,7 @@ body{
  color:#173451;
  min-height:100vh;
 }
+
 header{
  background:linear-gradient(135deg,#0755a8,#238de0);
  color:white;
@@ -34,18 +37,36 @@ header{
  border-radius:0 0 35px 35px;
  text-align:center;
 }
+
 .logo{
- width:76px;height:76px;
+ width:76px;
+ height:76px;
  margin:auto;
  border:2px solid #ffffffaa;
  border-radius:25px;
- display:grid;place-items:center;
+ display:grid;
+ place-items:center;
  font-size:35px;
  background:#ffffff22;
 }
-h1{font-size:27px;letter-spacing:2px;margin:15px 0 5px}
-.subtitle{font-size:13px;color:#e0efff}
-main{max-width:480px;margin:auto;padding:22px}
+
+h1{
+ font-size:27px;
+ letter-spacing:2px;
+ margin:15px 0 5px;
+}
+
+.subtitle{
+ font-size:13px;
+ color:#e0efff;
+}
+
+main{
+ max-width:480px;
+ margin:auto;
+ padding:22px;
+}
+
 .welcome{
  background:white;
  padding:23px;
@@ -53,8 +74,17 @@ main{max-width:480px;margin:auto;padding:22px}
  box-shadow:0 8px 25px #174c7712;
  margin-top:-10px;
 }
-h2{font-size:19px;color:#1268c5}
-p{line-height:2;font-size:14px}
+
+h2{
+ font-size:19px;
+ color:#1268c5;
+}
+
+p{
+ line-height:2;
+ font-size:14px;
+}
+
 .clock{
  text-align:center;
  color:#1268c5;
@@ -63,6 +93,7 @@ p{line-height:2;font-size:14px}
  margin:22px;
  direction:ltr;
 }
+
 .card{
  background:white;
  border-radius:18px;
@@ -70,13 +101,18 @@ p{line-height:2;font-size:14px}
  margin:13px 0;
  box-shadow:0 5px 18px #174c770c;
 }
-.card strong{color:#1268c5}
+
+.card strong{
+ color:#1268c5;
+}
+
 footer{
  text-align:center;
  color:#7891a8;
  font-size:12px;
  padding:25px;
 }
+
 button{
  background:#1268c5;
  color:white;
@@ -86,11 +122,13 @@ button{
  width:100%;
  font-size:15px;
  margin-top:12px;
+ cursor:pointer;
 }
 </style>
 </head>
 
 <body>
+
 <header>
  <div class="logo">✦</div>
  <h1>MEHRAVIN</h1>
@@ -98,15 +136,21 @@ button{
 </header>
 
 <main>
+
  <div class="welcome">
   <h2>سلام، خوش آمدی 🌹</h2>
+
   <p>
    من مهراوین هستم.
    اینجا آغاز یک تجربه تازه از همراهی،
    نظم و هوشمندی است.
   </p>
+
   <div class="clock" id="clock">--:--:--</div>
-  <button onclick="welcome()">شروع تجربه مهراوین</button>
+
+  <button onclick="welcome()">
+   شروع تجربه مهراوین
+  </button>
  </div>
 
  <div class="card">
@@ -123,12 +167,42 @@ button{
   <strong>💙 همراه همیشگی</strong>
   <p>مهراوین؛ با هدف ساده‌تر کردن کارهای روزمره.</p>
  </div>
+
 </main>
 
 <footer>
  MEHRAVIN © 2026
-<br>
-ساخته شده با امید و هوشمندی
+ <br>
+ ساخته شده با امید و هوشمندی
 </footer>
 
-<
+<script>
+function updateClock(){
+ document.getElementById("clock").textContent =
+ new Date().toLocaleTimeString("fa-IR");
+}
+
+updateClock();
+setInterval(updateClock,1000);
+
+function welcome(){
+ alert("به مهراوین خوش آمدی! 🌹");
+}
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+ window.addEventListener("load", async () => {
+  try {
+   await navigator.serviceWorker.register("/sw.js");
+   console.log("Mehravin Service Worker registered");
+  } catch(error) {
+   console.error("Service Worker error:",error);
+  }
+ });
+}
+</script>
+
+</body>
+</html>
+
