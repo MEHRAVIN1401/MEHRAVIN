@@ -1,13 +1,16 @@
+
 {
-  "name": "Mehravin",
-  "short_name": "Mehravin",
+  "name": "مهراوین",
+  "short_name": "مهراوین",
   "id": "/mehravin-1401",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#ffffff",
   "theme_color": "#1268c5",
-  "description": "Mehravin - Your personal AI assistant",
+  "description": "مهراوین - دستیار هوش مصنوعی شخصی شما",
   "dir": "rtl",
   "lang": "fa"
 }
+
