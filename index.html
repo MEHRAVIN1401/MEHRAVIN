@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>MEHRAVIN</title>
-
 <meta name="description" content="مهراوین، دستیار شخصی هوشمند فارسی">
 <meta name="theme-color" content="#1268c5">
 
@@ -151,8 +150,9 @@ button {
   cursor: pointer;
 }
 
-button:active {
-  opacity: .8;
+button:disabled {
+  opacity: .6;
+  cursor: wait;
 }
 
 .status {
@@ -197,8 +197,7 @@ footer {
     <div class="chat-box" id="chatBox" aria-live="polite">
       <div class="message bot">
         سلام! من مهراوین هستم. 🌹
-        اتاق گفت‌وگوی من آماده است.
-        به‌زودی هوش مصنوعی واقعی من هم فعال می‌شود.
+        پیامت را بنویس تا با هم گفت‌وگو کنیم.
       </div>
     </div>
 
@@ -212,8 +211,8 @@ footer {
       <button id="sendButton">ارسال</button>
     </div>
 
-    <div class="status">
-      نسخه آزمایشی ـ اتصال هوش مصنوعی در مرحله بعد
+    <div class="status" id="status">
+      آماده گفت‌وگو
     </div>
   </section>
 
@@ -252,6 +251,7 @@ setInterval(updateClock, 1000);
 const input = document.getElementById("messageInput");
 const chatBox = document.getElementById("chatBox");
 const sendButton = document.getElementById("sendButton");
+const statusText = document.getElementById("status");
 
 function addMessage(text, type) {
   const message = document.createElement("div");
@@ -259,20 +259,55 @@ function addMessage(text, type) {
   message.textContent = text;
   chatBox.appendChild(message);
   chatBox.scrollTop = chatBox.scrollHeight;
+  return message;
 }
 
-function sendMessage() {
+async function sendToMehravin(message) {
+  const response = await fetch("/.netlify/functions/chat", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ message })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "ارتباط برقرار نشد");
+  }
+
+  return data.answer;
+}
+
+async function sendMessage() {
   const text = input.value.trim();
 
-  if (!text) return;
+  if (!text || sendButton.disabled) return;
 
   addMessage(text, "user");
   input.value = "";
+  sendButton.disabled = true;
+  statusText.textContent = "مهراوین در حال پاسخ‌گویی است...";
 
-  addMessage(
-    "پیامت دریافت شد! 🌹 اتصال هوش مصنوعی من هنوز فعال نشده است. این قابلیت را در مرحله بعد راه‌اندازی می‌کنیم.",
+  const loading = addMessage(
+    "لطفاً کمی صبر کن...",
     "bot"
   );
+
+  try {
+    const answer = await sendToMehravin(text);
+    loading.textContent = answer || "پاسخی دریافت نشد.";
+    statusText.textContent = "گفت‌وگو آماده است";
+  } catch (error) {
+    loading.textContent =
+      "فعلاً ارتباط برقرار نشد. لطفاً بعداً دوباره تلاش کن.";
+    statusText.textContent = "خطا در ارتباط";
+    console.error("Mehravin error:", error);
+  } finally {
+    sendButton.disabled = false;
+    input.focus();
+  }
 }
 
 sendButton.addEventListener("click", sendMessage);
