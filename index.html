@@ -4,18 +4,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>MEHRAVIN</title>
 <meta name="description" content="مهراوین، دستیار شخصی هوشمند فارسی">
 <meta name="theme-color" content="#1268c5">
-
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/favicon.ico">
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -45,15 +41,8 @@ header {
   background: #ffffff22;
 }
 
-h1 {
-  font-size: 27px;
-  margin: 13px 0 5px;
-}
-
-.subtitle {
-  font-size: 13px;
-  color: #e0efff;
-}
+h1 { font-size: 27px; margin: 13px 0 5px; }
+.subtitle { font-size: 13px; color: #e0efff; }
 
 main {
   max-width: 500px;
@@ -69,15 +58,9 @@ main {
   box-shadow: 0 5px 20px #174c7712;
 }
 
-h2 {
-  font-size: 19px;
-  color: #1268c5;
-}
+h2 { font-size: 19px; color: #1268c5; }
 
-p {
-  font-size: 14px;
-  line-height: 2;
-}
+p { font-size: 14px; line-height: 2; }
 
 .clock {
   text-align: center;
@@ -135,9 +118,7 @@ input {
   outline: none;
 }
 
-input:focus {
-  border-color: #1268c5;
-}
+input:focus { border-color: #1268c5; }
 
 button {
   background: #1268c5;
@@ -150,10 +131,7 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
-  opacity: .6;
-  cursor: wait;
-}
+button:disabled { opacity: .6; cursor: wait; }
 
 .status {
   color: #7891a8;
@@ -181,55 +159,53 @@ footer {
 
 <main>
 
-  <section class="card">
-    <h2>سلام، خوش آمدی 🌹</h2>
-    <p>
-      من مهراوین هستم.
-      آماده‌ام تا همراهت باشم و
-      تجربه‌ای تازه از هوشمندی بسازیم.
-    </p>
-    <div class="clock" id="clock">--:--:--</div>
-  </section>
+<section class="card">
+  <h2>سلام، خوش آمدی 🌹</h2>
+  <p>
+    من مهراوین هستم.
+    آماده‌ام تا همراهت باشم و
+    تجربه‌ای تازه از هوشمندی بسازیم.
+  </p>
+  <div class="clock" id="clock">--:--:--</div>
+</section>
 
-  <section class="card">
-    <h2>💬 گفت‌وگو با مهراوین</h2>
+<section class="card">
+  <h2>💬 گفت‌وگو با مهراوین</h2>
 
-    <div class="chat-box" id="chatBox" aria-live="polite">
-      <div class="message bot">
-        سلام! من مهراوین هستم. 🌹
-        پیامت را بنویس تا با هم گفت‌وگو کنیم.
-      </div>
+  <div class="chat-box" id="chatBox" aria-live="polite">
+    <div class="message bot">
+      سلام! من مهراوین هستم. 🌹
+      پیامت را بنویس تا با هم گفت‌وگو کنیم.
     </div>
+  </div>
 
-    <div class="input-area">
-      <input
-        id="messageInput"
-        type="text"
-        placeholder="پیامت را بنویس..."
-        autocomplete="off"
-      >
-      <button id="sendButton">ارسال</button>
-    </div>
+  <div class="input-area">
+    <input
+      id="messageInput"
+      type="text"
+      placeholder="پیامت را بنویس..."
+      autocomplete="off"
+    >
+    <button id="sendButton">ارسال</button>
+  </div>
 
-    <div class="status" id="status">
-      آماده گفت‌وگو
-    </div>
-  </section>
+  <div class="status" id="status">آماده گفت‌وگو</div>
+</section>
 
-  <section class="card">
-    <h2>✦ دستیار هوشمند</h2>
-    <p>محیط اختصاصی هوش مصنوعی مهراوین.</p>
-  </section>
+<section class="card">
+  <h2>✦ دستیار هوشمند</h2>
+  <p>محیط اختصاصی هوش مصنوعی مهراوین.</p>
+</section>
 
-  <section class="card">
-    <h2>📊 مدیریت و تحلیل</h2>
-    <p>فضای اختصاصی برای اطلاعات و گزارش‌ها.</p>
-  </section>
+<section class="card">
+  <h2>📊 مدیریت و تحلیل</h2>
+  <p>فضای اختصاصی برای اطلاعات و گزارش‌ها.</p>
+</section>
 
-  <section class="card">
-    <h2>💙 همراه همیشگی</h2>
-    <p>مهراوین؛ همراهی برای ساده‌تر شدن کارهای روزمره.</p>
-  </section>
+<section class="card">
+  <h2>💙 همراه همیشگی</h2>
+  <p>مهراوین؛ همراهی برای ساده‌تر شدن کارهای روزمره.</p>
+</section>
 
 </main>
 
@@ -263,7 +239,7 @@ function addMessage(text, type) {
 }
 
 async function sendToMehravin(message) {
-  const response = await fetch("/.netlify/functions/chat", {
+  const response = await fetch("/api/chat", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -290,10 +266,7 @@ async function sendMessage() {
   sendButton.disabled = true;
   statusText.textContent = "مهراوین در حال پاسخ‌گویی است...";
 
-  const loading = addMessage(
-    "لطفاً کمی صبر کن...",
-    "bot"
-  );
+  const loading = addMessage("لطفاً کمی صبر کن...", "bot");
 
   try {
     const answer = await sendToMehravin(text);
@@ -313,9 +286,7 @@ async function sendMessage() {
 sendButton.addEventListener("click", sendMessage);
 
 input.addEventListener("keydown", function(event) {
-  if (event.key === "Enter") {
-    sendMessage();
-  }
+  if (event.key === "Enter") sendMessage();
 });
 
 if ("serviceWorker" in navigator) {
