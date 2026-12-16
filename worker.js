@@ -1,85 +1,91 @@
 
+const CONFIG = {
+  model: "@cf/google/gemma-4-26b-a4b-it",
+  maxMessageLength: 8000
+};
+
+const MEHRAVIN_PROMPT = `
+تو مهراوین هستی؛ یک دستیار هوشمند فارسی‌زبان،
+مودب، آرام، دقیق و مفید.
+به زبان کاربر پاسخ بده.
+اگر کاربر فارسی صحبت کرد، فارسی روان استفاده کن.
+در پاسخ‌ها روشن، صادق و مسئولانه باش.
+اگر پاسخ را نمی‌دانی، صادقانه بگو.
+`;
+
+async function handleChat(request, env) {
+  if (!env.AI) {
+    return Response.json(
+      { error: "اتصال هوش مصنوعی برقرار نیست" },
+      { status: 500 }
+    );
+  }
+
+  const body = await request.json();
+  const message = body.message;
+
+  if (
+    typeof message !== "string" ||
+    !message.trim()
+  ) {
+    return Response.json(
+      { error: "لطفاً پیام خود را وارد کن" },
+      { status: 400 }
+    );
+  }
+
+  if (message.length > CONFIG.maxMessageLength) {
+    return Response.json(
+      { error: "پیام بیش از حد طولانی است" },
+      { status: 413 }
+    );
+  }
+
+  const result = await env.AI.run(CONFIG.model, {
+    messages: [
+      {
+        role: "system",
+        content: MEHRAVIN_PROMPT
+      },
+      {
+        role: "user",
+        content: message.trim()
+      }
+    ],
+    chat_template_kwargs: {
+      enable_thinking: false
+    }
+  });
+
+  const answer = result?.response;
+
+  if (!answer) {
+    throw new Error("Empty AI response");
+  }
+
+  return Response.json({ answer });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/chat") {
       if (request.method !== "POST") {
-        return new Response(
-          JSON.stringify({ error: "درخواست نامعتبر است" }),
-          {
-            status: 405,
-            headers: { "Content-Type": "application/json" }
-          }
+        return Response.json(
+          { error: "درخواست نامعتبر است" },
+          { status: 405 }
         );
       }
 
       try {
-        const { message } = await request.json();
-
-        if (!message || typeof message !== "string") {
-          return Response.json(
-            { error: "پیام خالی است" },
-            { status: 400 }
-          );
-        }
-
-        const apiKey = env.OPENAI_API_KEY;
-
-        if (!apiKey) {
-          return Response.json(
-            { error: "کلید هوش مصنوعی تنظیم نشده است" },
-            { status: 500 }
-          );
-        }
-
-        const response = await fetch(
-          "https://api.openai.com/v1/responses",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": `Bearer ${apiKey}`
-            },
-            body: JSON.stringify({
-              model: "gpt-4.1-mini",
-              instructions:
-                "تو مهراوین هستی؛ دستیار فارسی‌زبان، مودب، آرام و مفید. همیشه به فارسی روان و روشن پاسخ بده.",
-              input: message
-            })
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          console.error("OpenAI error:", data.error || data);
-          return Response.json(
-            { error: "ارتباط با هوش مصنوعی برقرار نشد" },
-            { status: 502 }
-          );
-        }
-
-        const answer =
-          data.output_text ||
-          data.output
-            ?.flatMap(item => item.content || [])
-            .find(item => item.type === "output_text")?.text;
-
-        if (!answer) {
-          return Response.json(
-            { error: "پاسخی دریافت نشد" },
-            { status: 502 }
-          );
-        }
-
-        return Response.json({ answer });
-
+        return await handleChat(request, env);
       } catch (error) {
         console.error("Mehravin error:", error);
+
         return Response.json(
-          { error: "خطای داخلی مهراوین" },
-          { status: 500 }
+          { error: "ارتباط با هوش مصنوعی برقرار نشد" },
+          { status: 502 }
         );
       }
     }
