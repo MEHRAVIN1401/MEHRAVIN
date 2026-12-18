@@ -21,7 +21,17 @@ async function handleChat(request, env) {
     );
   }
 
-  const body = await request.json();
+  let body;
+
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json(
+      { error: "درخواست نامعتبر است" },
+      { status: 400 }
+    );
+  }
+
   const message = body.message;
 
   if (
@@ -70,7 +80,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/api/chat") {
+    // مسیر جدید و مسیر قدیمی هر دو پشتیبانی می‌شوند
+    if (
+      url.pathname === "/api/chat" ||
+      url.pathname === "/.netlify/functions/chat"
+    ) {
       if (request.method !== "POST") {
         return Response.json(
           { error: "درخواست نامعتبر است" },
