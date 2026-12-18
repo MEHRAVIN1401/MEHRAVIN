@@ -1,4 +1,4 @@
-
+ 
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -12,7 +12,6 @@
 
 <style>
 * { box-sizing: border-box; }
-
 body {
   margin: 0;
   font-family: Tahoma, Arial, sans-serif;
@@ -20,7 +19,6 @@ body {
   color: #173451;
   min-height: 100vh;
 }
-
 header {
   background: linear-gradient(135deg,#0755a8,#238de0);
   color: white;
@@ -28,7 +26,6 @@ header {
   border-radius: 0 0 30px 30px;
   text-align: center;
 }
-
 .logo {
   width: 70px;
   height: 70px;
@@ -40,16 +37,9 @@ header {
   font-size: 35px;
   background: #ffffff22;
 }
-
 h1 { font-size: 27px; margin: 13px 0 5px; }
 .subtitle { font-size: 13px; color: #e0efff; }
-
-main {
-  max-width: 500px;
-  margin: auto;
-  padding: 20px;
-}
-
+main { max-width: 500px; margin: auto; padding: 20px; }
 .card {
   background: white;
   border-radius: 20px;
@@ -57,10 +47,8 @@ main {
   margin: 15px 0;
   box-shadow: 0 5px 20px #174c7712;
 }
-
 h2 { font-size: 19px; color: #1268c5; }
 p { font-size: 14px; line-height: 2; }
-
 .clock {
   text-align: center;
   color: #1268c5;
@@ -69,7 +57,6 @@ p { font-size: 14px; line-height: 2; }
   margin: 20px;
   direction: ltr;
 }
-
 .chat-box {
   background: #f2f8ff;
   border-radius: 16px;
@@ -79,7 +66,6 @@ p { font-size: 14px; line-height: 2; }
   overflow-y: auto;
   scroll-behavior: smooth;
 }
-
 .message {
   padding: 12px;
   border-radius: 14px;
@@ -89,19 +75,16 @@ p { font-size: 14px; line-height: 2; }
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
-
 .bot {
   background: white;
   border: 1px solid #dcecff;
   margin-left: 25px;
 }
-
 .user {
   background: #1268c5;
   color: white;
   margin-right: 25px;
 }
-
 .input-area {
   display: flex;
   align-items: flex-end;
@@ -112,7 +95,6 @@ p { font-size: 14px; line-height: 2; }
   border: 1px solid #dcecff;
   border-radius: 20px;
 }
-
 #messageInput {
   flex: 1;
   min-width: 0;
@@ -129,11 +111,7 @@ p { font-size: 14px; line-height: 2; }
   color: #173451;
   overflow-y: auto;
 }
-
-#messageInput::placeholder {
-  color: #91a8bd;
-}
-
+#messageInput::placeholder { color: #91a8bd; }
 .action-button {
   flex-shrink: 0;
   width: 46px;
@@ -149,32 +127,19 @@ p { font-size: 14px; line-height: 2; }
   cursor: pointer;
   transition: .2s;
 }
-
-.action-button:active {
-  transform: scale(.93);
-}
-
+.action-button:active { transform: scale(.93); }
 #sendButton {
   background: linear-gradient(135deg,#1268c5,#238de0);
   color: white;
   font-size: 23px;
 }
-
 #micButton.recording {
   background: #ffe5e5;
   color: #d93030;
   animation: pulse 1.2s infinite;
 }
-
-@keyframes pulse {
-  50% { opacity: .55; }
-}
-
-button:disabled {
-  opacity: .6;
-  cursor: wait;
-}
-
+@keyframes pulse { 50% { opacity: .55; } }
+button:disabled { opacity: .6; cursor: wait; }
 .status {
   color: #7891a8;
   font-size: 12px;
@@ -182,27 +147,21 @@ button:disabled {
   margin-top: 12px;
   line-height: 1.8;
 }
-
 footer {
   text-align: center;
   color: #7891a8;
   font-size: 12px;
   padding: 25px;
 }
-
 @media (max-width: 380px) {
   main { padding: 12px; }
   .card { padding: 15px; }
-  .action-button {
-    width: 42px;
-    height: 42px;
-  }
+  .action-button { width: 42px; height: 42px; }
 }
 </style>
 </head>
 
 <body>
-
 <header>
   <div class="logo">✦</div>
   <h1>MEHRAVIN</h1>
@@ -210,7 +169,6 @@ footer {
 </header>
 
 <main>
-
 <section class="card">
   <h2>سلام، خوش آمدی 🌹</h2>
   <p>
@@ -223,7 +181,6 @@ footer {
 
 <section class="card">
   <h2>💬 گفت‌وگو با مهراوین</h2>
-
   <div class="chat-box" id="chatBox" aria-live="polite">
     <div class="message bot">
       سلام! من مهراوین هستم. 🌹
@@ -232,35 +189,20 @@ footer {
   </div>
 
   <div class="input-area">
+    <button class="action-button" id="micButton"
+      type="button" aria-label="شروع صحبت"
+      title="صحبت با مهراوین">🎙️</button>
 
-    <button
-      class="action-button"
-      id="micButton"
-      type="button"
-      aria-label="شروع صحبت"
-      title="صحبت با مهراوین"
-    >🎙️</button>
-
-    <textarea
-      id="messageInput"
-      rows="1"
+    <textarea id="messageInput" rows="1"
       placeholder="پیامت را بنویس..."
-      autocomplete="off"
-    ></textarea>
+      autocomplete="off"></textarea>
 
-    <button
-      class="action-button"
-      id="sendButton"
-      type="button"
-      aria-label="ارسال پیام"
-      title="ارسال"
-    >➤</button>
-
+    <button class="action-button" id="sendButton"
+      type="button" aria-label="ارسال پیام"
+      title="ارسال">➤</button>
   </div>
 
-  <div class="status" id="status">
-    آماده گفت‌وگو 💙
-  </div>
+  <div class="status" id="status">آماده گفت‌وگو 💙</div>
 </section>
 
 <section class="card">
@@ -277,7 +219,6 @@ footer {
   <h2>💙 همراه همیشگی</h2>
   <p>مهراوین؛ همراهی برای ساده‌تر شدن کارهای روزمره.</p>
 </section>
-
 </main>
 
 <footer>
@@ -291,7 +232,6 @@ function updateClock() {
   document.getElementById("clock").textContent =
     new Date().toLocaleTimeString("fa-IR");
 }
-
 updateClock();
 setInterval(updateClock, 1000);
 
@@ -301,11 +241,34 @@ const sendButton = document.getElementById("sendButton");
 const micButton = document.getElementById("micButton");
 const statusText = document.getElementById("status");
 
+// شناسه ثابت برای این مرورگر و دستگاه
+function getMehravinUserId() {
+  const storageKey = "mehravin_user_id";
+  let userId = localStorage.getItem(storageKey);
+
+  if (!userId) {
+    userId = "";
+
+    if (window.crypto && crypto.randomUUID) {
+      userId = crypto.randomUUID().replace(/-/g, "");
+    } else {
+      const bytes = new Uint8Array(24);
+      crypto.getRandomValues(bytes);
+      userId = Array.from(bytes, b =>
+        b.toString(16).padStart(2, "0")
+      ).join("");
+    }
+
+    localStorage.setItem(storageKey, userId);
+  }
+
+  return userId;
+}
+
 function resizeInput() {
   input.style.height = "auto";
   input.style.height = Math.min(input.scrollHeight, 130) + "px";
 }
-
 input.addEventListener("input", resizeInput);
 
 function addMessage(text, type) {
@@ -323,7 +286,10 @@ async function sendToMehravin(message) {
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ message })
+    body: JSON.stringify({
+      message: message,
+      userId: getMehravinUserId()
+    })
   });
 
   const data = await response.json();
@@ -341,7 +307,6 @@ async function sendMessage() {
   if (!text || sendButton.disabled) return;
 
   addMessage(text, "user");
-
   input.value = "";
   resizeInput();
 
@@ -352,17 +317,13 @@ async function sendMessage() {
 
   try {
     const answer = await sendToMehravin(text);
-
     loading.textContent = answer || "پاسخی دریافت نشد.";
     statusText.textContent = "گفت‌وگو آماده است 💙";
-
   } catch (error) {
     loading.textContent =
       "فعلاً ارتباط برقرار نشد. لطفاً بعداً دوباره تلاش کن.";
-
     statusText.textContent = "خطا در ارتباط";
     console.error("Mehravin error:", error);
-
   } finally {
     sendButton.disabled = false;
     input.focus();
@@ -378,8 +339,7 @@ input.addEventListener("keydown", function(event) {
   }
 });
 
-// Persian speech recognition
-
+// تشخیص گفتار فارسی
 const SpeechRecognition =
   window.SpeechRecognition ||
   window.webkitSpeechRecognition;
@@ -389,7 +349,6 @@ let isRecording = false;
 
 if (SpeechRecognition) {
   recognition = new SpeechRecognition();
-
   recognition.lang = "fa-IR";
   recognition.continuous = false;
   recognition.interimResults = false;
@@ -403,14 +362,11 @@ if (SpeechRecognition) {
 
   recognition.onresult = function(event) {
     const spokenText = event.results[0][0].transcript;
-
     input.value = input.value
       ? input.value + " " + spokenText
       : spokenText;
-
     resizeInput();
     input.focus();
-
     statusText.textContent = "صدایت دریافت شد؛ آماده ارسال است 💙";
   };
 
@@ -426,7 +382,6 @@ if (SpeechRecognition) {
     micButton.classList.remove("recording");
     micButton.textContent = "🎙️";
   };
-
 } else {
   micButton.title = "تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود";
 }
@@ -459,7 +414,5 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
-
 </body>
 </html>
-
