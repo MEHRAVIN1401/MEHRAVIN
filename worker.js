@@ -34,10 +34,7 @@ async function handleChat(request, env) {
 
   const message = body.message;
 
-  if (
-    typeof message !== "string" ||
-    !message.trim()
-  ) {
+  if (typeof message !== "string" || !message.trim()) {
     return Response.json(
       { error: "لطفاً پیام خود را وارد کن" },
       { status: 400 }
@@ -51,36 +48,51 @@ async function handleChat(request, env) {
     );
   }
 
-  const result = await env.AI.run(CONFIG.model, {
-    messages: [
-      {
-        role: "system",
-        content: MEHRAVIN_PROMPT
-      },
-      {
-        role: "user",
-        content: message.trim()
+  try {
+    const result = await env.AI.run(CONFIG.model, {
+      messages: [
+        { role: "system", content: MEHRAVIN_PROMPT },
+        { role: "user", content: message.trim() }
+      ],
+      chat_template_kwargs: {
+        enable_thinking: false
       }
-    ],
-    chat_template_kwargs: {
-      enable_thinking: false
+    });
+
+    console.log("Mehravin AI result keys:",
+      result && typeof result === "object"
+        ? Object.keys(result)
+        : typeof result
+    );
+
+    const answer =
+      typeof result === "string"
+        ? result
+        : result?.response ??
+          result?.output_text ??
+          result?.text;
+
+    if (typeof answer !== "string" || !answer.trim()) {
+      throw new Error("AI returned no usable text");
     }
-  });
 
-  const answer = result?.response;
+    return Response.json({ answer: answer.trim() });
 
-  if (!answer) {
-    throw new Error("Empty AI response");
+  } catch (error) {
+    console.error("Mehravin AI diagnostic:", {
+      name: error?.name,
+      message: error?.message,
+      stack: error?.stack
+    });
+
+    throw error;
   }
-
-  return Response.json({ answer });
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // مسیر جدید و مسیر قدیمی هر دو پشتیبانی می‌شوند
     if (
       url.pathname === "/api/chat" ||
       url.pathname === "/.netlify/functions/chat"
@@ -95,7 +107,11 @@ export default {
       try {
         return await handleChat(request, env);
       } catch (error) {
-        console.error("Mehravin error:", error);
+        console.error("Mehravin error:", {
+          name: error?.name,
+          message: error?.message,
+          stack: error?.stack
+        });
 
         return Response.json(
           { error: "ارتباط با هوش مصنوعی برقرار نشد" },
@@ -107,3 +123,5 @@ export default {
     return env.ASSETS.fetch(request);
   }
 };
+
+
