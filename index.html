@@ -59,7 +59,6 @@ main {
 }
 
 h2 { font-size: 19px; color: #1268c5; }
-
 p { font-size: 14px; line-height: 2; }
 
 .clock {
@@ -76,8 +75,9 @@ p { font-size: 14px; line-height: 2; }
   border-radius: 16px;
   padding: 12px;
   min-height: 180px;
-  max-height: 350px;
+  max-height: 420px;
   overflow-y: auto;
+  scroll-behavior: smooth;
 }
 
 .message {
@@ -87,6 +87,7 @@ p { font-size: 14px; line-height: 2; }
   font-size: 14px;
   line-height: 1.9;
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .bot {
@@ -103,41 +104,83 @@ p { font-size: 14px; line-height: 2; }
 
 .input-area {
   display: flex;
-  gap: 8px;
-  margin-top: 12px;
+  align-items: flex-end;
+  gap: 9px;
+  margin-top: 14px;
+  padding: 9px;
+  background: #f5f9ff;
+  border: 1px solid #dcecff;
+  border-radius: 20px;
 }
 
-input {
+#messageInput {
   flex: 1;
   min-width: 0;
-  border: 1px solid #cbdff2;
-  border-radius: 13px;
-  padding: 13px;
-  font-size: 14px;
+  min-height: 46px;
+  max-height: 130px;
+  resize: none;
+  border: 0;
+  background: transparent;
+  padding: 12px 8px;
+  font-size: 15px;
+  line-height: 1.8;
   font-family: inherit;
   outline: none;
+  color: #173451;
+  overflow-y: auto;
 }
 
-input:focus { border-color: #1268c5; }
+#messageInput::placeholder {
+  color: #91a8bd;
+}
 
-button {
-  background: #1268c5;
-  color: white;
+.action-button {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  padding: 0;
   border: 0;
-  border-radius: 13px;
-  padding: 13px 17px;
-  font-size: 14px;
-  font-family: inherit;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  background: #e5f1ff;
+  color: #1268c5;
+  font-size: 22px;
   cursor: pointer;
+  transition: .2s;
 }
 
-button:disabled { opacity: .6; cursor: wait; }
+.action-button:active {
+  transform: scale(.93);
+}
+
+#sendButton {
+  background: linear-gradient(135deg,#1268c5,#238de0);
+  color: white;
+  font-size: 23px;
+}
+
+#micButton.recording {
+  background: #ffe5e5;
+  color: #d93030;
+  animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+  50% { opacity: .55; }
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
 
 .status {
   color: #7891a8;
   font-size: 12px;
   text-align: center;
   margin-top: 12px;
+  line-height: 1.8;
 }
 
 footer {
@@ -145,6 +188,15 @@ footer {
   color: #7891a8;
   font-size: 12px;
   padding: 25px;
+}
+
+@media (max-width: 380px) {
+  main { padding: 12px; }
+  .card { padding: 15px; }
+  .action-button {
+    width: 42px;
+    height: 42px;
+  }
 }
 </style>
 </head>
@@ -180,16 +232,35 @@ footer {
   </div>
 
   <div class="input-area">
-    <input
+
+    <button
+      class="action-button"
+      id="micButton"
+      type="button"
+      aria-label="شروع صحبت"
+      title="صحبت با مهراوین"
+    >🎙️</button>
+
+    <textarea
       id="messageInput"
-      type="text"
+      rows="1"
       placeholder="پیامت را بنویس..."
       autocomplete="off"
-    >
-    <button id="sendButton">ارسال</button>
+    ></textarea>
+
+    <button
+      class="action-button"
+      id="sendButton"
+      type="button"
+      aria-label="ارسال پیام"
+      title="ارسال"
+    >➤</button>
+
   </div>
 
-  <div class="status" id="status">آماده گفت‌وگو</div>
+  <div class="status" id="status">
+    آماده گفت‌وگو 💙
+  </div>
 </section>
 
 <section class="card">
@@ -227,7 +298,15 @@ setInterval(updateClock, 1000);
 const input = document.getElementById("messageInput");
 const chatBox = document.getElementById("chatBox");
 const sendButton = document.getElementById("sendButton");
+const micButton = document.getElementById("micButton");
 const statusText = document.getElementById("status");
+
+function resizeInput() {
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 130) + "px";
+}
+
+input.addEventListener("input", resizeInput);
 
 function addMessage(text, type) {
   const message = document.createElement("div");
@@ -262,7 +341,10 @@ async function sendMessage() {
   if (!text || sendButton.disabled) return;
 
   addMessage(text, "user");
+
   input.value = "";
+  resizeInput();
+
   sendButton.disabled = true;
   statusText.textContent = "مهراوین در حال پاسخ‌گویی است...";
 
@@ -270,13 +352,17 @@ async function sendMessage() {
 
   try {
     const answer = await sendToMehravin(text);
+
     loading.textContent = answer || "پاسخی دریافت نشد.";
-    statusText.textContent = "گفت‌وگو آماده است";
+    statusText.textContent = "گفت‌وگو آماده است 💙";
+
   } catch (error) {
     loading.textContent =
       "فعلاً ارتباط برقرار نشد. لطفاً بعداً دوباره تلاش کن.";
+
     statusText.textContent = "خطا در ارتباط";
     console.error("Mehravin error:", error);
+
   } finally {
     sendButton.disabled = false;
     input.focus();
@@ -286,7 +372,82 @@ async function sendMessage() {
 sendButton.addEventListener("click", sendMessage);
 
 input.addEventListener("keydown", function(event) {
-  if (event.key === "Enter") sendMessage();
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+// Persian speech recognition
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+let recognition = null;
+let isRecording = false;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+
+  recognition.lang = "fa-IR";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = function() {
+    isRecording = true;
+    micButton.classList.add("recording");
+    micButton.textContent = "🔴";
+    statusText.textContent = "در حال شنیدن صدای شما...";
+  };
+
+  recognition.onresult = function(event) {
+    const spokenText = event.results[0][0].transcript;
+
+    input.value = input.value
+      ? input.value + " " + spokenText
+      : spokenText;
+
+    resizeInput();
+    input.focus();
+
+    statusText.textContent = "صدایت دریافت شد؛ آماده ارسال است 💙";
+  };
+
+  recognition.onerror = function(event) {
+    statusText.textContent =
+      event.error === "not-allowed"
+      ? "اجازه استفاده از میکروفن داده نشد."
+      : "تشخیص صدا با مشکل روبه‌رو شد.";
+  };
+
+  recognition.onend = function() {
+    isRecording = false;
+    micButton.classList.remove("recording");
+    micButton.textContent = "🎙️";
+  };
+
+} else {
+  micButton.title = "تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود";
+}
+
+micButton.addEventListener("click", function() {
+  if (!recognition) {
+    statusText.textContent =
+      "مرورگر شما از تشخیص گفتار پشتیبانی نمی‌کند.";
+    return;
+  }
+
+  if (isRecording) {
+    recognition.stop();
+    return;
+  }
+
+  try {
+    recognition.start();
+  } catch (error) {
+    statusText.textContent = "لطفاً کمی صبر کن و دوباره تلاش کن.";
+  }
 });
 
 if ("serviceWorker" in navigator) {
@@ -301,3 +462,4 @@ if ("serviceWorker" in navigator) {
 
 </body>
 </html>
+
