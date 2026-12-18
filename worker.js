@@ -30,7 +30,6 @@ function json(data, status = 200) {
 }
 
 async function handleChat(request, env) {
-  // بررسی اتصال‌ها و ثبت وضعیت در Cloudflare
   const bindings = {
     AI: !!env.AI,
     MEMORY: !!env.MEHRAVIN_MEMORY
@@ -105,7 +104,102 @@ async function handleChat(request, env) {
       ? savedMemory.slice(0, CONFIG.maxMemoryLength)
       : "";
 
-    // تشخیص درخواست ذخیره حافظه بلندمدت
+    // نمایش اطلاعات حافظه
+    const showMemory = /^(?:چه چیزهایی را درباره من به خاطر داری\??|چه اطلاعاتی از من ذخیره کردی\??|حافظه(?:ات)? را (?:نشان بده|نمایش بده)|اطلاعات ذخیره.?شده را نشان بده)$/i.test(cleanMessage);
+
+    if (showMemory) {
+      return json({
+        answer: memory
+          ? `این اطلاعات را در حافظه بلندمدت دارم:\n\n${memory}`
+          : "فعلاً اطلاعاتی در حافظه بلندمدت ذخیره نشده است. 🌹",
+        memoryFound: !!memory
+      });
+    }
+
+    // پاک کردن کامل حافظه و تاریخچه
+    const clearMemory = /^(?:همه اطلاعات(?: ذخیره.?شده)? درباره من را پاک کن|حافظه(?:ات)? را کامل پاک کن|تمام حافظه را پاک کن|همه چیز را فراموش کن)$/i.test(cleanMessage);
+
+    if (clearMemory) {
+      await Promise.all([
+        env.MEHRAVIN_MEMORY.delete(memoryKey),
+        env.MEHRAVIN_MEMORY.delete(historyKey)
+      ]);
+
+      console.log("Mehravin memory and history cleared");
+
+      return json({
+        answer: "حافظه بلندمدت و تاریخچه گفت‌وگوی ذخیره‌شده پاک شد. 🌹",
+        memoryCleared: true
+      });
+    }
+
+    // حذف یک مورد مشخص از حافظه
+    const forgetMatch = cleanMessage.match(
+      /^(?:این مورد را از حافظه حذف کن|این اطلاعات را از حافظه حذف کن|فراموش کن)[،: ]+(.+)$/i
+    );
+
+    if (forgetMatch) {
+      const target = forgetMatch[1]
+        .trim()
+        .replace(/^[«"'“”]|[»"'“”]$/g, "");
+
+      const lines = memory.split("\n").filter(Boolean);
+
+      const kept = lines.filter(line =>
+        !line.toLowerCase().includes(target.toLowerCase())
+      );
+
+      if (kept.length === lines.length) {
+        return json({
+          answer: "موردی با این عبارت در حافظه پیدا نکردم. لطفاً بخشی از همان اطلاعات را دقیق‌تر بنویس.",
+          memoryUpdated: false
+        });
+      }
+
+      memory = kept.join("\n").slice(0, CONFIG.maxMemoryLength);
+
+      if (memory) {
+        await env.MEHRAVIN_MEMORY.put(memoryKey, memory);
+      } else {
+        await env.MEHRAVIN_MEMORY.delete(memoryKey);
+      }
+
+      console.log("Mehravin memory item deleted");
+
+      return json({
+        answer: "آن مورد را از حافظه بلندمدت حذف کردم. 🌹",
+        memoryUpdated: true
+      });
+    }
+
+    // جایگزینی کامل اطلاعات حافظه
+    const replaceMemoryMatch = cleanMessage.match(
+      /^(?:حافظه را جایگزین کن|اطلاعات حافظه را جایگزین کن|حافظه را با این اطلاعات جایگزین کن)[،: ]+(.+)$/i
+    );
+
+    if (replaceMemoryMatch) {
+      const newMemory = replaceMemoryMatch[1].trim();
+
+      if (!newMemory) {
+        return json({
+          answer: "اطلاعات جدیدی برای ذخیره دریافت نکردم.",
+          memorySaved: false
+        });
+      }
+
+      memory = `- ${newMemory}`.slice(0, CONFIG.maxMemoryLength);
+
+      await env.MEHRAVIN_MEMORY.put(memoryKey, memory);
+
+      console.log("Mehravin long-term memory replaced");
+
+      return json({
+        answer: "اطلاعات قبلی حافظه را با اطلاعات جدید جایگزین کردم. 🌹",
+        memorySaved: true
+      });
+    }
+
+    // ذخیره اطلاعات جدید در حافظه بلندمدت
     const rememberMatch = cleanMessage.match(
       /^(?:یادت باشه|به خاطر بسپار|این را به خاطر بسپار)[،: ]+(.+)$/i
     );
@@ -118,10 +212,7 @@ async function handleChat(request, env) {
           ? `${memory}\n- ${newMemory}`
           : `- ${newMemory}`;
 
-        memory = updatedMemory.slice(
-          0,
-          CONFIG.maxMemoryLength
-        );
+        memory = updatedMemory.slice(0, CONFIG.maxMemoryLength);
 
         await env.MEHRAVIN_MEMORY.put(memoryKey, memory);
 
