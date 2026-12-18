@@ -3,7 +3,8 @@ const CONFIG = {
   model: "@cf/google/gemma-4-26b-a4b-it",
   maxMessageLength: 8000,
   maxHistory: 12,
-  maxMemoryLength: 5000
+  maxMemoryLength: 5000,
+  historyTTL: 60 * 60 * 24 * 30
 };
 
 const MEHRAVIN_PROMPT = `
@@ -20,20 +21,46 @@ const MEHRAVIN_PROMPT = `
 `;
 
 function json(data, status = 200) {
-  return Response.json(data, { status });
+  return Response.json(data, {
+    status,
+    headers: {
+      "Cache-Control": "no-store"
+    }
+  });
 }
 
 async function handleChat(request, env) {
-  if (!env.AI || !env.MEHRAVIN_MEMORY) {
-    return json({ error: "اتصال سرویس‌ها برقرار نیست" }, 500);
+  // بررسی اتصال‌ها و ثبت وضعیت در Cloudflare
+  const bindings = {
+    AI: !!env.AI,
+    MEMORY: !!env.MEHRAVIN_MEMORY
+  };
+
+  console.log("Mehravin bindings:", bindings);
+
+  if (!bindings.AI || !bindings.MEMORY) {
+    console.error("Mehravin binding missing:", bindings);
+
+    return json({
+      error: "اتصال سرویس‌ها برقرار نیست",
+      bindings
+    }, 503);
   }
 
   let body;
 
   try {
     body = await request.json();
-  } catch {
-    return json({ error: "درخواست نامعتبر است" }, 400);
+  } catch (error) {
+    console.error("Mehravin JSON error:", error?.message);
+
+    return json({
+      error: "درخواست نامعتبر است"
+    }, 400);
+  }
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return json({ error: "ساختار درخواست نامعتبر است" }, 400);
   }
 
   const message = body.message;
@@ -60,6 +87,7 @@ async function handleChat(request, env) {
   const memoryKey = `memory:${userId}`;
 
   try {
+    // دریافت حافظه کوتاه‌مدت و بلندمدت
     const [savedHistory, savedMemory] = await Promise.all([
       env.MEHRAVIN_MEMORY.get(historyKey, "json"),
       env.MEHRAVIN_MEMORY.get(memoryKey)
@@ -77,7 +105,7 @@ async function handleChat(request, env) {
       ? savedMemory.slice(0, CONFIG.maxMemoryLength)
       : "";
 
-    // ذخیره بلندمدت با عبارت «یادت باشه»
+    // تشخیص درخواست ذخیره حافظه بلندمدت
     const rememberMatch = cleanMessage.match(
       /^(?:یادت باشه|به خاطر بسپار|این را به خاطر بسپار)[،: ]+(.+)$/i
     );
@@ -97,6 +125,8 @@ async function handleChat(request, env) {
 
         await env.MEHRAVIN_MEMORY.put(memoryKey, memory);
 
+        console.log("Mehravin long-term memory saved");
+
         return json({
           answer: "حتماً! این نکته را در حافظه مهراوین ذخیره کردم. 🌹",
           memorySaved: true
@@ -104,6 +134,7 @@ async function handleChat(request, env) {
       }
     }
 
+    // آماده‌سازی پیام سیستم و حافظه
     const systemMessage = MEHRAVIN_PROMPT +
       (memory
         ? `\n\nاطلاعات ذخیره‌شده درباره کاربر:\n${memory}`
@@ -115,12 +146,17 @@ async function handleChat(request, env) {
       { role: "user", content: cleanMessage }
     ];
 
+    // ارتباط با Workers AI
+    console.log("Mehravin AI request started");
+
     const result = await env.AI.run(CONFIG.model, {
       messages,
       chat_template_kwargs: {
         enable_thinking: false
       }
     });
+
+    console.log("Mehravin AI response received");
 
     const answer =
       typeof result === "string"
@@ -131,11 +167,16 @@ async function handleChat(request, env) {
           result?.text;
 
     if (typeof answer !== "string" || !answer.trim()) {
-      throw new Error("AI returned no usable text");
+      console.error("Mehravin AI returned an invalid response");
+
+      return json({
+        error: "پاسخ قابل استفاده‌ای از هوش مصنوعی دریافت نشد"
+      }, 502);
     }
 
     const cleanAnswer = answer.trim();
 
+    // ذخیره تاریخچه گفت‌وگو
     history.push(
       { role: "user", content: cleanMessage },
       { role: "assistant", content: cleanAnswer }
@@ -146,19 +187,26 @@ async function handleChat(request, env) {
     await env.MEHRAVIN_MEMORY.put(
       historyKey,
       JSON.stringify(history),
-      { expirationTtl: 60 * 60 * 24 * 30 }
+      {
+        expirationTtl: CONFIG.historyTTL
+      }
     );
 
-    return json({ answer: cleanAnswer });
+    console.log("Mehravin conversation saved");
+
+    return json({
+      answer: cleanAnswer
+    });
 
   } catch (error) {
-    console.error("Mehravin error:", {
+    console.error("Mehravin execution error:", {
       name: error?.name,
-      message: error?.message
+      message: error?.message,
+      stack: error?.stack
     });
 
     return json({
-      error: "ارتباط با هوش مصنوعی برقرار نشد"
+      error: "ارتباط با هوش مصنوعی یا حافظه برقرار نشد"
     }, 502);
   }
 }
@@ -172,10 +220,18 @@ export default {
       url.pathname === "/.netlify/functions/chat"
     ) {
       if (request.method !== "POST") {
-        return json({ error: "درخواست نامعتبر است" }, 405);
+        return json({
+          error: "این مسیر فقط درخواست POST می‌پذیرد"
+        }, 405);
       }
 
       return handleChat(request, env);
+    }
+
+    if (!env.ASSETS) {
+      return new Response("Not Found", {
+        status: 404
+      });
     }
 
     return env.ASSETS.fetch(request);
