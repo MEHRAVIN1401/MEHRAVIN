@@ -59,7 +59,8 @@ async function handleChat(request, env) {
       }
     });
 
-    console.log("Mehravin AI result keys:",
+    console.log(
+      "Mehravin AI result keys:",
       result && typeof result === "object"
         ? Object.keys(result)
         : typeof result
@@ -68,7 +69,8 @@ async function handleChat(request, env) {
     const answer =
       typeof result === "string"
         ? result
-        : result?.response ??
+        : result?.choices?.[0]?.message?.content ??
+          result?.response ??
           result?.output_text ??
           result?.text;
 
@@ -123,5 +125,3 @@ export default {
     return env.ASSETS.fetch(request);
   }
 };
-
-
