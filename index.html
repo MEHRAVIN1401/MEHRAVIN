@@ -1,4 +1,4 @@
- 
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -147,6 +147,42 @@ button:disabled { opacity: .6; cursor: wait; }
   margin-top: 12px;
   line-height: 1.8;
 }
+.speech-settings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  background: #f5f9ff;
+  border: 1px solid #dcecff;
+  border-radius: 12px;
+  font-size: 13px;
+}
+#speechRate {
+  padding: 8px 12px;
+  border: 1px solid #1268c5;
+  border-radius: 9px;
+  background: white;
+  color: #1268c5;
+  font-family: inherit;
+  font-size: 14px;
+}
+.speak-button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 38px;
+  height: 34px;
+  margin-top: 8px;
+  padding: 0 10px;
+  border: 1px solid #c9e1fa;
+  border-radius: 10px;
+  background: #eaf5ff;
+  color: #1268c5;
+  font-size: 18px;
+  cursor: pointer;
+}
+.speak-button:active { transform: scale(.94); }
 footer {
   text-align: center;
   color: #7891a8;
@@ -181,10 +217,23 @@ footer {
 
 <section class="card">
   <h2>💬 گفت‌وگو با مهراوین</h2>
+
+  <div class="speech-settings">
+    <label for="speechRate">🔊 سرعت صدای مهراوین</label>
+    <select id="speechRate">
+      <option value="1">×۱ عادی</option>
+      <option value="1.5">×۱٫۵</option>
+      <option value="2">×۲</option>
+      <option value="3">×۳</option>
+    </select>
+  </div>
+
   <div class="chat-box" id="chatBox" aria-live="polite">
     <div class="message bot">
-      سلام! من مهراوین هستم. 🌹
-      پیامت را بنویس تا با هم گفت‌وگو کنیم.
+      <div class="message-text">سلام! من مهراوین هستم. 🌹
+پیامت را بنویس تا با هم گفت‌وگو کنیم.</div>
+      <button class="speak-button" type="button"
+        aria-label="پخش صدای پیام" title="شنیدن پیام">🔊</button>
     </div>
   </div>
 
@@ -265,6 +314,148 @@ function getMehravinUserId() {
   return userId;
 }
 
+// تنظیمات صدای مهراوین
+const speechRateSelect = document.getElementById("speechRate");
+const speechSupported =
+  "speechSynthesis" in window &&
+  "SpeechSynthesisUtterance" in window;
+
+let speechRate = Number(
+  localStorage.getItem("mehravin_speech_rate") || "1"
+);
+
+if (![1, 1.5, 2, 3].includes(speechRate)) {
+  speechRate = 1;
+}
+
+speechRateSelect.value = String(speechRate);
+
+let activeSpeechButton = null;
+
+function resetSpeechButton() {
+  if (activeSpeechButton) {
+    activeSpeechButton.textContent = "🔊";
+    activeSpeechButton.title = "شنیدن پیام";
+    activeSpeechButton = null;
+  }
+}
+
+function stopMehravinSpeech() {
+  if (speechSupported) {
+    window.speechSynthesis.cancel();
+  }
+  resetSpeechButton();
+}
+
+speechRateSelect.addEventListener("change", function() {
+  speechRate = Number(this.value);
+  localStorage.setItem("mehravin_speech_rate", String(speechRate));
+
+  // برای اعمال سرعت جدید، پخش قبلی متوقف می‌شود.
+  stopMehravinSpeech();
+});
+
+function getPersianVoice() {
+  if (!speechSupported) return null;
+
+  const voices = window.speechSynthesis.getVoices();
+
+  return voices.find(voice =>
+    /^fa([-_]|$)/i.test(voice.lang)
+  ) || null;
+}
+
+function speakMehravin(text, button) {
+  if (!speechSupported) {
+    statusText.textContent =
+      "پخش صدا در این مرورگر پشتیبانی نمی‌شود.";
+    return;
+  }
+
+  const cleanText = String(text || "").trim();
+  if (!cleanText) return;
+
+  // اگر همین پیام در حال پخش است، آن را متوقف کن.
+  if (activeSpeechButton === button) {
+    stopMehravinSpeech();
+    return;
+  }
+
+  stopMehravinSpeech();
+
+  const utterance = new SpeechSynthesisUtterance(cleanText);
+  utterance.lang = "fa-IR";
+  utterance.rate = speechRate;
+  utterance.pitch = 1;
+  utterance.volume = 1;
+
+  const persianVoice = getPersianVoice();
+  if (persianVoice) {
+    utterance.voice = persianVoice;
+  }
+
+  activeSpeechButton = button;
+  button.textContent = "⏹️";
+  button.title = "توقف پخش";
+
+  utterance.onend = function() {
+    if (activeSpeechButton === button) {
+      resetSpeechButton();
+    }
+  };
+
+  utterance.onerror = function() {
+    if (activeSpeechButton === button) {
+      resetSpeechButton();
+    }
+    statusText.textContent =
+      "پخش صدا با مشکل روبه‌رو شد.";
+  };
+
+  statusText.textContent = "مهراوین در حال صحبت است... 🔊";
+
+  try {
+    window.speechSynthesis.speak(utterance);
+  } catch (error) {
+    resetSpeechButton();
+    statusText.textContent = "امکان پخش صدا وجود ندارد.";
+    console.error("Speech error:", error);
+  }
+}
+
+function addSpeakButton(message, text) {
+  if (!speechSupported) return;
+
+  const button = document.createElement("button");
+  button.className = "speak-button";
+  button.type = "button";
+  button.textContent = "🔊";
+  button.title = "شنیدن پیام";
+  button.setAttribute("aria-label", "پخش صدای پیام");
+
+  button.addEventListener("click", function() {
+    speakMehravin(text, button);
+  });
+
+  message.appendChild(button);
+}
+
+// اتصال دکمه صدای پیام خوشامدگویی
+const firstBotMessage = chatBox.querySelector(".message.bot");
+if (firstBotMessage) {
+  const firstText =
+    firstBotMessage.querySelector(".message-text").textContent;
+  const firstButton = firstBotMessage.querySelector(".speak-button");
+
+  if (firstButton && speechSupported) {
+    firstButton.addEventListener("click", function() {
+      speakMehravin(firstText, firstButton);
+    });
+  } else if (!speechSupported && firstButton) {
+    firstButton.remove();
+  }
+}
+
 function resizeInput() {
   input.style.height = "auto";
   input.style.height = Math.min(input.scrollHeight, 130) + "px";
@@ -274,7 +465,16 @@ input.addEventListener("input", resizeInput);
 function addMessage(text, type) {
   const message = document.createElement("div");
   message.className = "message " + type;
-  message.textContent = text;
+
+  const messageText = document.createElement("div");
+  messageText.className = "message-text";
+  messageText.textContent = text;
+  message.appendChild(messageText);
+
+  if (type === "bot" && speechSupported) {
+    addSpeakButton(message, text);
+  }
+
   chatBox.appendChild(message);
   chatBox.scrollTop = chatBox.scrollHeight;
   return message;
@@ -317,10 +517,28 @@ async function sendMessage() {
 
   try {
     const answer = await sendToMehravin(text);
-    loading.textContent = answer || "پاسخی دریافت نشد.";
+
+    // متن پاسخ را به‌روز کن و دکمه بلندگو را نگه دار.
+    const answerText = answer || "پاسخی دریافت نشد.";
+    const answerElement = loading.querySelector(".message-text");
+    answerElement.textContent = answerText;
+
+    // دکمه صوتی پاسخ به متن جدید متصل شود.
+    const speakButton = loading.querySelector(".speak-button");
+    if (speakButton) {
+      speakButton.onclick = function() {
+        speakMehravin(answerText, speakButton);
+      };
+    }
+
     statusText.textContent = "گفت‌وگو آماده است 💙";
+    chatBox.scrollTop = chatBox.scrollHeight;
   } catch (error) {
-    loading.textContent =
+    // هنگام خطا، دکمه بلندگو حذف شود.
+    const speakButton = loading.querySelector(".speak-button");
+    if (speakButton) speakButton.remove();
+
+    loading.querySelector(".message-text").textContent =
       "فعلاً ارتباط برقرار نشد. لطفاً بعداً دوباره تلاش کن.";
     statusText.textContent = "خطا در ارتباط";
     console.error("Mehravin error:", error);
