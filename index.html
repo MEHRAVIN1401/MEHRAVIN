@@ -331,13 +331,16 @@ if (![1, 1.5, 2, 3].includes(speechRate)) {
 speechRateSelect.value = String(speechRate);
 
 let activeSpeechButton = null;
+let currentUtterance = null;
 
 function resetSpeechButton() {
   if (activeSpeechButton) {
     activeSpeechButton.textContent = "🔊";
     activeSpeechButton.title = "شنیدن پیام";
-    activeSpeechButton = null;
   }
+
+  activeSpeechButton = null;
+  currentUtterance = null;
 }
 
 function stopMehravinSpeech() {
@@ -350,11 +353,10 @@ function stopMehravinSpeech() {
 speechRateSelect.addEventListener("change", function() {
   speechRate = Number(this.value);
   localStorage.setItem("mehravin_speech_rate", String(speechRate));
-
-  // برای اعمال سرعت جدید، پخش قبلی متوقف می‌شود.
   stopMehravinSpeech();
 });
 
+// انتخاب صدای فارسی در صورت وجود
 function getPersianVoice() {
   if (!speechSupported) return null;
 
@@ -365,6 +367,7 @@ function getPersianVoice() {
   ) || null;
 }
 
+// پخش متن فارسی
 function speakMehravin(text, button) {
   if (!speechSupported) {
     statusText.textContent =
@@ -373,57 +376,81 @@ function speakMehravin(text, button) {
   }
 
   const cleanText = String(text || "").trim();
+
   if (!cleanText) return;
 
-  // اگر همین پیام در حال پخش است، آن را متوقف کن.
   if (activeSpeechButton === button) {
     stopMehravinSpeech();
+    statusText.textContent = "پخش صدا متوقف شد.";
     return;
   }
 
   stopMehravinSpeech();
 
   const utterance = new SpeechSynthesisUtterance(cleanText);
+
   utterance.lang = "fa-IR";
   utterance.rate = speechRate;
   utterance.pitch = 1;
   utterance.volume = 1;
 
   const persianVoice = getPersianVoice();
+
   if (persianVoice) {
     utterance.voice = persianVoice;
   }
 
   activeSpeechButton = button;
+  currentUtterance = utterance;
+
   button.textContent = "⏹️";
   button.title = "توقف پخش";
 
+  utterance.onstart = function() {
+    if (currentUtterance === utterance) {
+      statusText.textContent = "مهراوین در حال صحبت است... 🔊";
+    }
+  };
+
   utterance.onend = function() {
-    if (activeSpeechButton === button) {
+    if (currentUtterance === utterance) {
       resetSpeechButton();
+      statusText.textContent = "گفت‌وگو آماده است 💙";
     }
   };
 
-  utterance.onerror = function() {
-    if (activeSpeechButton === button) {
+  utterance.onerror = function(event) {
+    if (currentUtterance === utterance) {
       resetSpeechButton();
+
+      statusText.textContent =
+        "خطای پخش صدا: " + (event.error || "نامشخص");
     }
-    statusText.textContent =
-      "پخش صدا با مشکل روبه‌رو شد.";
+
+    console.error("Speech error:", event.error);
   };
 
-  statusText.textContent = "مهراوین در حال صحبت است... 🔊";
+  statusText.textContent = "در حال آماده‌سازی صدا...";
 
-  try {
-    window.speechSynthesis.speak(utterance);
-  } catch (error) {
-    resetSpeechButton();
-    statusText.textContent = "امکان پخش صدا وجود ندارد.";
-    console.error("Speech error:", error);
-  }
+  // کمی فاصله بعد از توقف صدای قبلی برای سازگاری بهتر با اندروید
+  setTimeout(function() {
+    if (currentUtterance !== utterance) return;
+
+    try {
+      window.speechSynthesis.speak(utterance);
+    } catch (error) {
+      if (currentUtterance === utterance) {
+        resetSpeechButton();
+      }
+
+      statusText.textContent = "امکان پخش صدا وجود ندارد.";
+      console.error("Speech error:", error);
+    }
+  }, 150);
 }
 
-function addSpeakButton(message, text) {
+// اتصال یک‌باره دکمه بلندگو به متن پیام
+function addSpeakButton(message, messageText) {
   if (!speechSupported) return;
 
   const button = document.createElement("button");
@@ -434,7 +461,7 @@ function addSpeakButton(message, text) {
   button.setAttribute("aria-label", "پخش صدای پیام");
 
   button.addEventListener("click", function() {
-    speakMehravin(text, button);
+    speakMehravin(messageText.textContent, button);
   });
 
   message.appendChild(button);
@@ -442,14 +469,16 @@ function addSpeakButton(message, text) {
 
 // اتصال دکمه صدای پیام خوشامدگویی
 const firstBotMessage = chatBox.querySelector(".message.bot");
+
 if (firstBotMessage) {
   const firstText =
-    firstBotMessage.querySelector(".message-text").textContent;
-  const firstButton = firstBotMessage.querySelector(".speak-button");
+    firstBotMessage.querySelector(".message-text");
+  const firstButton =
+    firstBotMessage.querySelector(".speak-button");
 
   if (firstButton && speechSupported) {
     firstButton.addEventListener("click", function() {
-      speakMehravin(firstText, firstButton);
+      speakMehravin(firstText.textContent, firstButton);
     });
   } else if (!speechSupported && firstButton) {
     firstButton.remove();
@@ -460,6 +489,7 @@ function resizeInput() {
   input.style.height = "auto";
   input.style.height = Math.min(input.scrollHeight, 130) + "px";
 }
+
 input.addEventListener("input", resizeInput);
 
 function addMessage(text, type) {
@@ -469,14 +499,16 @@ function addMessage(text, type) {
   const messageText = document.createElement("div");
   messageText.className = "message-text";
   messageText.textContent = text;
+
   message.appendChild(messageText);
 
   if (type === "bot" && speechSupported) {
-    addSpeakButton(message, text);
+    addSpeakButton(message, messageText);
   }
 
   chatBox.appendChild(message);
   chatBox.scrollTop = chatBox.scrollHeight;
+
   return message;
 }
 
@@ -507,6 +539,7 @@ async function sendMessage() {
   if (!text || sendButton.disabled) return;
 
   addMessage(text, "user");
+
   input.value = "";
   resizeInput();
 
@@ -518,30 +551,30 @@ async function sendMessage() {
   try {
     const answer = await sendToMehravin(text);
 
-    // متن پاسخ را به‌روز کن و دکمه بلندگو را نگه دار.
     const answerText = answer || "پاسخی دریافت نشد.";
-    const answerElement = loading.querySelector(".message-text");
-    answerElement.textContent = answerText;
 
-    // دکمه صوتی پاسخ به متن جدید متصل شود.
-    const speakButton = loading.querySelector(".speak-button");
-    if (speakButton) {
-      speakButton.onclick = function() {
-        speakMehravin(answerText, speakButton);
-      };
-    }
+    const answerElement =
+      loading.querySelector(".message-text");
+
+    // فقط متن پیام تغییر می‌کند؛ دکمه از قبل به همین عنصر متصل است.
+    answerElement.textContent = answerText;
 
     statusText.textContent = "گفت‌وگو آماده است 💙";
     chatBox.scrollTop = chatBox.scrollHeight;
+
   } catch (error) {
-    // هنگام خطا، دکمه بلندگو حذف شود.
-    const speakButton = loading.querySelector(".speak-button");
+    const speakButton =
+      loading.querySelector(".speak-button");
+
     if (speakButton) speakButton.remove();
 
     loading.querySelector(".message-text").textContent =
       "فعلاً ارتباط برقرار نشد. لطفاً بعداً دوباره تلاش کن.";
+
     statusText.textContent = "خطا در ارتباط";
+
     console.error("Mehravin error:", error);
+
   } finally {
     sendButton.disabled = false;
     input.focus();
@@ -567,6 +600,7 @@ let isRecording = false;
 
 if (SpeechRecognition) {
   recognition = new SpeechRecognition();
+
   recognition.lang = "fa-IR";
   recognition.continuous = false;
   recognition.interimResults = false;
@@ -580,12 +614,16 @@ if (SpeechRecognition) {
 
   recognition.onresult = function(event) {
     const spokenText = event.results[0][0].transcript;
+
     input.value = input.value
       ? input.value + " " + spokenText
       : spokenText;
+
     resizeInput();
     input.focus();
-    statusText.textContent = "صدایت دریافت شد؛ آماده ارسال است 💙";
+
+    statusText.textContent =
+      "صدایت دریافت شد؛ آماده ارسال است 💙";
   };
 
   recognition.onerror = function(event) {
@@ -600,8 +638,10 @@ if (SpeechRecognition) {
     micButton.classList.remove("recording");
     micButton.textContent = "🎙️";
   };
+
 } else {
-  micButton.title = "تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود";
+  micButton.title =
+    "تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود";
 }
 
 micButton.addEventListener("click", function() {
@@ -619,7 +659,8 @@ micButton.addEventListener("click", function() {
   try {
     recognition.start();
   } catch (error) {
-    statusText.textContent = "لطفاً کمی صبر کن و دوباره تلاش کن.";
+    statusText.textContent =
+      "لطفاً کمی صبر کن و دوباره تلاش کن.";
   }
 });
 
