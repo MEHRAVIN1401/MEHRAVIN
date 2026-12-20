@@ -4,90 +4,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>آزمایش صدای فارسی مهراوین</title>
-
+<title>تشخیص موتور صدای فارسی مهراوین</title>
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  padding: 20px;
-  background: #f3f7fc;
-  color: #17365d;
-  font-family: Tahoma, sans-serif;
-  text-align: center;
-}
-
-main {
-  max-width: 520px;
-  margin: 25px auto;
-  padding: 24px;
-  background: white;
-  border-radius: 18px;
-  box-shadow: 0 5px 25px #0001;
-}
-
-h2 {
-  color: #1268c5;
-}
-
-textarea {
-  width: 100%;
-  height: 130px;
-  padding: 14px;
-  border: 1px solid #b8cce2;
-  border-radius: 12px;
-  font: 16px Tahoma;
-  direction: rtl;
-  resize: vertical;
-}
-
-button {
-  margin: 10px 5px;
-  padding: 12px 24px;
-  border: 0;
-  border-radius: 10px;
-  background: #1268c5;
-  color: white;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-}
-
-#status {
-  margin-top: 18px;
-  padding: 12px;
-  border-radius: 10px;
-  background: #f3f7fc;
-  font-size: 14px;
-  line-height: 2;
-  overflow-wrap: anywhere;
-}
-
-#status.error {
-  color: #b42318;
-  background: #fff0ef;
-}
-
-#status.success {
-  color: #187044;
-  background: #eaf8ef;
-}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#f3f7fc;color:#17365d;font-family:Tahoma,sans-serif;text-align:center}
+main{max-width:520px;margin:25px auto;padding:24px;background:white;border-radius:18px;box-shadow:0 5px 25px #0001}
+h2{color:#1268c5}
+textarea{width:100%;height:130px;padding:14px;border:1px solid #b8cce2;border-radius:12px;font:16px Tahoma;direction:rtl}
+button{margin:10px 5px;padding:12px 24px;border:0;border-radius:10px;background:#1268c5;color:white;font-size:16px}
+button:disabled{opacity:.5}
+#status{margin-top:18px;padding:12px;border-radius:10px;background:#f3f7fc;font-size:14px;line-height:2;overflow-wrap:anywhere}
+#status.error{color:#b42318;background:#fff0ef}
+#status.success{color:#187044;background:#eaf8ef}
+#log{margin-top:14px;padding:12px;background:#f7f7f7;border-radius:10px;text-align:left;direction:ltr;font:12px monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
 </style>
 </head>
-
 <body>
 <main>
-
-<h2>🔊 صدای فارسی مهراوین</h2>
-
-<p>آزمایش موتور مستقل تبدیل متن به گفتار</p>
+<h2>🔊 تشخیص موتور صدای فارسی مهراوین</h2>
+<p>بررسی دریافت فایل‌های WebAssembly و مدل فارسی</p>
 
 <textarea id="text">سلام، من مهراوین هستم. خوشحالم که صدای فارسی من را آزمایش می‌کنی.</textarea>
 
@@ -96,103 +31,125 @@ button:disabled {
 <button id="stop">توقف</button>
 </div>
 
-<p id="status">در حال آماده‌سازی موتور صدا...</p>
-
+<p id="status">در حال آماده‌سازی...</p>
+<div id="log">گزارش مراحل بارگذاری اینجا نمایش داده می‌شود.</div>
 </main>
 
 <script>
 "use strict";
 
-// مسیرهای جایگزین دریافت فایل‌ها
-const BASES = [
-  "https://cdn.jsdelivr.net/gh/gyroing/Persian-Piper-TTS-WebAssembly@master/",
-  "https://raw.githubusercontent.com/gyroing/Persian-Piper-TTS-WebAssembly/master/"
-];
+// برای فایل‌های سنگین از مسیر مستقیم GitHub استفاده می‌کنیم.
+const BASE = "https://raw.githubusercontent.com/gyroing/Persian-Piper-TTS-WebAssembly/master/";
 
-let BASE = BASES[0];
 let tts = null;
 let audioContext = null;
 let currentSource = null;
 let engineReady = false;
 
 const statusBox = document.getElementById("status");
+const logBox = document.getElementById("log");
 const speakButton = document.getElementById("speak");
-const stopButton = document.getElementById("stop");
 
 function status(message, type = "") {
   statusBox.textContent = message;
   statusBox.className = type;
 }
 
-function loadScript(url) {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-
-    script.src = url;
-    script.async = true;
-
-    const timeout = setTimeout(() => {
-      script.remove();
-      reject(new Error("مهلت دریافت فایل تمام شد: " + url));
-    }, 60000);
-
-    script.onload = () => {
-      clearTimeout(timeout);
-      resolve();
-    };
-
-    script.onerror = () => {
-      clearTimeout(timeout);
-      script.remove();
-      reject(new Error("دریافت فایل ناموفق بود: " + url));
-    };
-
-    document.head.appendChild(script);
-  });
+function log(message) {
+  const time = new Date().toLocaleTimeString("fa-IR");
+  logBox.textContent += "\n[" + time + "] " + message;
+  logBox.scrollTop = logBox.scrollHeight;
+  console.log("[Mehravin TTS]", message);
 }
 
-async function loadWithFallback(path) {
-  let lastError = null;
+// ثبت خطاهای درخواست‌های Fetch
+const originalFetch = window.fetch.bind(window);
 
-  for (const base of BASES) {
-    BASE = base;
+window.fetch = async function(...args) {
+  const url = String(args[0]?.url || args[0]);
+  const isModelFile = /\.(wasm|data)(\?|$)/i.test(url);
 
-    try {
-      status("در حال دریافت فایل: " + path);
-
-      await loadScript(base + path);
-
-      return;
-    } catch (error) {
-      lastError = error;
-      console.warn("مسیر دریافت ناموفق بود:", base, error);
-    }
+  if (isModelFile) {
+    log("شروع دریافت: " + url);
   }
 
-  throw lastError || new Error("دریافت فایل ناموفق بود.");
-}
+  try {
+    const response = await originalFetch(...args);
 
-// تنظیمات WebAssembly
+    if (isModelFile) {
+      log("پاسخ فایل: HTTP " + response.status + " | " + url);
+    }
+
+    return response;
+  } catch (error) {
+    if (isModelFile) {
+      log("خطای Fetch: " + error.message + " | " + url);
+    }
+    throw error;
+  }
+};
+
+// ثبت خطاهای درخواست‌های XMLHttpRequest
+const originalOpen = XMLHttpRequest.prototype.open;
+const originalSend = XMLHttpRequest.prototype.send;
+
+XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+  this._ttsUrl = String(url);
+  return originalOpen.call(this, method, url, ...rest);
+};
+
+XMLHttpRequest.prototype.send = function(...args) {
+  const url = this._ttsUrl || "";
+  const isModelFile = /\.(wasm|data)(\?|$)/i.test(url);
+
+  if (isModelFile) {
+    log("شروع درخواست XHR: " + url);
+
+    this.addEventListener("load", () => {
+      log("پاسخ XHR: HTTP " + this.status + " | " + url);
+    });
+
+    this.addEventListener("error", () => {
+      log("خطای شبکه XHR: " + url);
+    });
+
+    this.addEventListener("timeout", () => {
+      log("پایان مهلت XHR: " + url);
+    });
+  }
+
+  return originalSend.apply(this, args);
+};
+
+// تنظیمات موتور WebAssembly
 window.Module = {
   locateFile(path) {
-    return BASE + path;
+    const url = BASE + path;
+    log("درخواست فایل موتور: " + url);
+    return url;
   },
 
   print(message) {
-    console.log("[TTS]", message);
+    log("پیام موتور: " + message);
   },
 
   printErr(message) {
-    console.error("[TTS]", message);
+    log("خطای موتور: " + message);
+  },
+
+  monitorRunDependencies(left) {
+    log("وابستگی‌های باقی‌مانده موتور: " + left);
   },
 
   onRuntimeInitialized() {
-    try {
-      status("فایل‌های موتور دریافت شدند؛ در حال راه‌اندازی مدل فارسی...");
+    log("WebAssembly راه‌اندازی شد.");
 
+    try {
       if (typeof initSherpaOnnxOfflineTts !== "function") {
         throw new Error("تابع راه‌اندازی موتور پیدا نشد.");
       }
+
+      status("در حال راه‌اندازی مدل فارسی...");
 
       tts = initSherpaOnnxOfflineTts();
 
@@ -203,77 +160,85 @@ window.Module = {
       engineReady = true;
       speakButton.disabled = false;
 
-      status(
-        "موتور فارسی مهراوین آماده است. حالا می‌توانی صدا را آزمایش کنی.",
-        "success"
-      );
+      status("موتور صدای فارسی آماده است.", "success");
+      log("مدل فارسی با موفقیت آماده شد.");
 
     } catch (error) {
-      console.error(error);
-      status("خطا در راه‌اندازی مدل فارسی: " + error.message, "error");
+      log("خطای راه‌اندازی مدل: " + error.message);
+      status("خطا در راه‌اندازی مدل: " + error.message, "error");
     }
   },
 
   onAbort(error) {
-    console.error("WASM aborted:", error);
-
-    status(
-      "اجرای موتور متوقف شد. احتمالاً دریافت فایل WASM یا داده مدل ناموفق بوده است: " + error,
-      "error"
-    );
+    log("توقف WebAssembly: " + error);
+    status("موتور متوقف شد: " + error, "error");
   }
 };
 
-// دریافت فایل‌های موتور
-async function startEngine() {
-  try {
-    status("مرحله ۱: دریافت کتابخانه موتور صدا...");
+function loadScript(path) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    const url = BASE + path;
 
-    await loadWithFallback("sherpa-onnx.js");
+    log("دریافت کتابخانه: " + url);
+    status("در حال دریافت " + path + "...");
 
-    status("مرحله ۲: دریافت موتور WebAssembly...");
-
-    await loadWithFallback("sherpa-onnx-wasm-main.js");
-
-    status(
-      "فایل‌های اصلی دریافت شدند؛ منتظر راه‌اندازی WebAssembly هستیم..."
-    );
-
-    // اگر راه‌اندازی در مدت معقول انجام نشود، وضعیت را مشخص می‌کنیم.
-    setTimeout(() => {
-      if (!engineReady) {
-        status(
-          "فایل‌های اصلی دریافت شدند اما موتور هنوز آماده نشده است. احتمالاً فایل WASM یا بسته داده مدل دریافت نشده است.",
-          "error"
-        );
-      }
+    const timeout = setTimeout(() => {
+      script.remove();
+      reject(new Error("مهلت دریافت تمام شد: " + path));
     }, 90000);
 
-  } catch (error) {
-    console.error(error);
+    script.src = url;
+    script.async = true;
 
-    status(
-      "خطای دریافت فایل‌های موتور: " + error.message,
-      "error"
-    );
+    script.onload = () => {
+      clearTimeout(timeout);
+      log("کتابخانه دریافت شد: " + path);
+      resolve();
+    };
+
+    script.onerror = () => {
+      clearTimeout(timeout);
+      reject(new Error("دریافت ناموفق: " + path));
+    };
+
+    document.head.appendChild(script);
+  });
+}
+
+async function startEngine() {
+  try {
+    status("مرحله ۱: دریافت کتابخانه موتور...");
+    await loadScript("sherpa-onnx.js");
+
+    status("مرحله ۲: دریافت راه‌انداز WebAssembly...");
+    await loadScript("sherpa-onnx-wasm-main.js");
+
+    status("فایل‌های راه‌انداز دریافت شدند؛ منتظر بارگذاری مدل هستیم...");
+    log("انتظار برای تکمیل دریافت فایل WASM و DATA...");
+
+    setTimeout(() => {
+      if (!engineReady) {
+        status("موتور هنوز آماده نشده است. گزارش بالا را بررسی کن.", "error");
+        log("مهلت انتظار تمام شد؛ موتور آماده نیست.");
+      }
+    }, 180000);
+
+  } catch (error) {
+    log("خطای اصلی: " + error.message);
+    status("خطای دریافت: " + error.message, "error");
   }
 }
 
-// تولید و پخش صدا
 speakButton.addEventListener("click", async () => {
   const text = document.getElementById("text").value.trim();
-
   if (!text || !tts || !engineReady) return;
 
   try {
     speakButton.disabled = true;
+    status("در حال تولید صدا...");
 
-    status("در حال تولید صدای فارسی...");
-
-    if (!audioContext) {
-      audioContext = new AudioContext();
-    }
-
+    if (!audioContext) audioContext = new AudioContext();
     await audioContext.resume();
 
     if (currentSource) {
@@ -282,7 +247,7 @@ speakButton.addEventListener("click", async () => {
     }
 
     const audio = tts.generate({
-      text: text,
+      text,
       sid: 0,
       speed: 1
     });
@@ -291,18 +256,13 @@ speakButton.addEventListener("click", async () => {
       throw new Error("مدل صدایی تولید نکرد.");
     }
 
-    const sampleRate = audio.sampleRate || tts.sampleRate;
-
     const buffer = audioContext.createBuffer(
       1,
       audio.samples.length,
-      sampleRate
+      audio.sampleRate || tts.sampleRate
     );
 
-    buffer.copyToChannel(
-      Float32Array.from(audio.samples),
-      0
-    );
+    buffer.copyToChannel(Float32Array.from(audio.samples), 0);
 
     currentSource = audioContext.createBufferSource();
     currentSource.buffer = buffer;
@@ -311,37 +271,30 @@ speakButton.addEventListener("click", async () => {
     currentSource.onended = () => {
       currentSource = null;
       speakButton.disabled = false;
-      status("پخش صدای فارسی تمام شد.", "success");
+      status("پخش صدا تمام شد.", "success");
     };
 
     currentSource.start();
-
-    status("در حال پخش صدای مهراوین...", "success");
+    status("در حال پخش صدای فارسی...", "success");
 
   } catch (error) {
-    console.error(error);
-
+    log("خطای تولید صدا: " + error.message);
     speakButton.disabled = false;
-
-    status("خطای تولید یا پخش صدا: " + error.message, "error");
+    status("خطای تولید صدا: " + error.message, "error");
   }
 });
 
-// توقف پخش
-stopButton.addEventListener("click", () => {
+document.getElementById("stop").addEventListener("click", () => {
   if (currentSource) {
     currentSource.stop();
     currentSource = null;
   }
 
   speakButton.disabled = !engineReady;
-
   status("پخش متوقف شد.");
 });
 
-// شروع
 startEngine();
-
 </script>
 </body>
 </html>
