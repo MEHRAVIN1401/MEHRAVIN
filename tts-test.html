@@ -5,34 +5,45 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>آزمایش صدای فارسی مهراوین</title>
+
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  padding: 24px;
+  padding: 20px;
   background: #f3f7fc;
   color: #17365d;
   font-family: Tahoma, sans-serif;
   text-align: center;
 }
+
 main {
   max-width: 520px;
-  margin: 35px auto;
+  margin: 25px auto;
   padding: 24px;
   background: white;
   border-radius: 18px;
   box-shadow: 0 5px 25px #0001;
 }
-h2 { color: #1268c5; }
+
+h2 {
+  color: #1268c5;
+}
+
 textarea {
   width: 100%;
   height: 130px;
-  box-sizing: border-box;
   padding: 14px;
   border: 1px solid #b8cce2;
   border-radius: 12px;
   font: 16px Tahoma;
   direction: rtl;
+  resize: vertical;
 }
+
 button {
   margin: 10px 5px;
   padding: 12px 24px;
@@ -41,18 +52,41 @@ button {
   background: #1268c5;
   color: white;
   font-size: 16px;
+  cursor: pointer;
 }
-button:disabled { opacity: .5; }
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
 #status {
-  margin-top: 15px;
+  margin-top: 18px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f3f7fc;
   font-size: 14px;
-  color: #52677e;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+
+#status.error {
+  color: #b42318;
+  background: #fff0ef;
+}
+
+#status.success {
+  color: #187044;
+  background: #eaf8ef;
 }
 </style>
 </head>
+
 <body>
 <main>
+
 <h2>🔊 صدای فارسی مهراوین</h2>
+
 <p>آزمایش موتور مستقل تبدیل متن به گفتار</p>
 
 <textarea id="text">سلام، من مهراوین هستم. خوشحالم که صدای فارسی من را آزمایش می‌کنی.</textarea>
@@ -62,81 +96,178 @@ button:disabled { opacity: .5; }
 <button id="stop">توقف</button>
 </div>
 
-<p id="status">در حال بارگذاری موتور صدا...</p>
+<p id="status">در حال آماده‌سازی موتور صدا...</p>
+
 </main>
 
 <script>
-const BASE =
-"https://raw.githubusercontent.com/gyroing/Persian-Piper-TTS-WebAssembly/master/";
+"use strict";
 
+// مسیرهای جایگزین دریافت فایل‌ها
+const BASES = [
+  "https://cdn.jsdelivr.net/gh/gyroing/Persian-Piper-TTS-WebAssembly@master/",
+  "https://raw.githubusercontent.com/gyroing/Persian-Piper-TTS-WebAssembly/master/"
+];
+
+let BASE = BASES[0];
 let tts = null;
 let audioContext = null;
 let currentSource = null;
+let engineReady = false;
 
 const statusBox = document.getElementById("status");
 const speakButton = document.getElementById("speak");
+const stopButton = document.getElementById("stop");
 
-function status(message) {
+function status(message, type = "") {
   statusBox.textContent = message;
+  statusBox.className = type;
 }
 
+function loadScript(url) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+
+    script.src = url;
+    script.async = true;
+
+    const timeout = setTimeout(() => {
+      script.remove();
+      reject(new Error("مهلت دریافت فایل تمام شد: " + url));
+    }, 60000);
+
+    script.onload = () => {
+      clearTimeout(timeout);
+      resolve();
+    };
+
+    script.onerror = () => {
+      clearTimeout(timeout);
+      script.remove();
+      reject(new Error("دریافت فایل ناموفق بود: " + url));
+    };
+
+    document.head.appendChild(script);
+  });
+}
+
+async function loadWithFallback(path) {
+  let lastError = null;
+
+  for (const base of BASES) {
+    BASE = base;
+
+    try {
+      status("در حال دریافت فایل: " + path);
+
+      await loadScript(base + path);
+
+      return;
+    } catch (error) {
+      lastError = error;
+      console.warn("مسیر دریافت ناموفق بود:", base, error);
+    }
+  }
+
+  throw lastError || new Error("دریافت فایل ناموفق بود.");
+}
+
+// تنظیمات WebAssembly
 window.Module = {
   locateFile(path) {
     return BASE + path;
   },
 
+  print(message) {
+    console.log("[TTS]", message);
+  },
+
+  printErr(message) {
+    console.error("[TTS]", message);
+  },
+
   onRuntimeInitialized() {
     try {
+      status("فایل‌های موتور دریافت شدند؛ در حال راه‌اندازی مدل فارسی...");
+
       if (typeof initSherpaOnnxOfflineTts !== "function") {
-        throw new Error("تابع راه‌اندازی موتور پیدا نشد");
+        throw new Error("تابع راه‌اندازی موتور پیدا نشد.");
       }
 
       tts = initSherpaOnnxOfflineTts();
 
-      if (!tts) {
-        throw new Error("موتور صدا آماده نشد");
+      if (!tts || !tts.handle) {
+        throw new Error("مدل فارسی راه‌اندازی نشد.");
       }
 
+      engineReady = true;
       speakButton.disabled = false;
-      status("موتور آماده است. متن را برای پخش انتخاب کن.");
+
+      status(
+        "موتور فارسی مهراوین آماده است. حالا می‌توانی صدا را آزمایش کنی.",
+        "success"
+      );
+
     } catch (error) {
-      status("خطا در راه‌اندازی: " + error.message);
+      console.error(error);
+      status("خطا در راه‌اندازی مدل فارسی: " + error.message, "error");
     }
   },
 
   onAbort(error) {
-    status("خطای بارگذاری موتور: " + error);
+    console.error("WASM aborted:", error);
+
+    status(
+      "اجرای موتور متوقف شد. احتمالاً دریافت فایل WASM یا داده مدل ناموفق بوده است: " + error,
+      "error"
+    );
   }
 };
 
-function loadScript(path) {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = BASE + path;
-    script.onload = resolve;
-    script.onerror = () => reject(
-      new Error("بارگذاری فایل ناموفق بود: " + path)
-    );
-    document.head.appendChild(script);
-  });
-}
-
+// دریافت فایل‌های موتور
 async function startEngine() {
   try {
-    await loadScript("sherpa-onnx.js");
-    await loadScript("sherpa-onnx-wasm-main.js");
+    status("مرحله ۱: دریافت کتابخانه موتور صدا...");
+
+    await loadWithFallback("sherpa-onnx.js");
+
+    status("مرحله ۲: دریافت موتور WebAssembly...");
+
+    await loadWithFallback("sherpa-onnx-wasm-main.js");
+
+    status(
+      "فایل‌های اصلی دریافت شدند؛ منتظر راه‌اندازی WebAssembly هستیم..."
+    );
+
+    // اگر راه‌اندازی در مدت معقول انجام نشود، وضعیت را مشخص می‌کنیم.
+    setTimeout(() => {
+      if (!engineReady) {
+        status(
+          "فایل‌های اصلی دریافت شدند اما موتور هنوز آماده نشده است. احتمالاً فایل WASM یا بسته داده مدل دریافت نشده است.",
+          "error"
+        );
+      }
+    }, 90000);
+
   } catch (error) {
-    status("خطای دریافت فایل‌ها: " + error.message);
+    console.error(error);
+
+    status(
+      "خطای دریافت فایل‌های موتور: " + error.message,
+      "error"
+    );
   }
 }
 
+// تولید و پخش صدا
 speakButton.addEventListener("click", async () => {
   const text = document.getElementById("text").value.trim();
 
-  if (!text || !tts) return;
+  if (!text || !tts || !engineReady) return;
 
   try {
     speakButton.disabled = true;
+
     status("در حال تولید صدای فارسی...");
 
     if (!audioContext) {
@@ -156,11 +287,12 @@ speakButton.addEventListener("click", async () => {
       speed: 1
     });
 
-    if (!audio || !audio.samples) {
-      throw new Error("صدایی تولید نشد");
+    if (!audio || !audio.samples || !audio.samples.length) {
+      throw new Error("مدل صدایی تولید نکرد.");
     }
 
     const sampleRate = audio.sampleRate || tts.sampleRate;
+
     const buffer = audioContext.createBuffer(
       1,
       audio.samples.length,
@@ -179,27 +311,37 @@ speakButton.addEventListener("click", async () => {
     currentSource.onended = () => {
       currentSource = null;
       speakButton.disabled = false;
-      status("پخش صدا تمام شد.");
+      status("پخش صدای فارسی تمام شد.", "success");
     };
 
     currentSource.start();
-    status("در حال پخش صدای مهراوین...");
+
+    status("در حال پخش صدای مهراوین...", "success");
+
   } catch (error) {
+    console.error(error);
+
     speakButton.disabled = false;
-    status("خطای پخش صدا: " + error.message);
+
+    status("خطای تولید یا پخش صدا: " + error.message, "error");
   }
 });
 
-document.getElementById("stop").addEventListener("click", () => {
+// توقف پخش
+stopButton.addEventListener("click", () => {
   if (currentSource) {
     currentSource.stop();
     currentSource = null;
   }
-  speakButton.disabled = !tts;
+
+  speakButton.disabled = !engineReady;
+
   status("پخش متوقف شد.");
 });
 
+// شروع
 startEngine();
+
 </script>
 </body>
 </html>
