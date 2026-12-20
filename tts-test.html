@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>آزمایش صدای فارسی مهراوین</title>
+<style>
+body {
+  margin: 0;
+  padding: 24px;
+  background: #f3f7fc;
+  color: #17365d;
+  font-family: Tahoma, sans-serif;
+  text-align: center;
+}
+main {
+  max-width: 520px;
+  margin: 35px auto;
+  padding: 24px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 5px 25px #0001;
+}
+h2 { color: #1268c5; }
+textarea {
+  width: 100%;
+  height: 130px;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid #b8cce2;
+  border-radius: 12px;
+  font: 16px Tahoma;
+  direction: rtl;
+}
+button {
+  margin: 10px 5px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 10px;
+  background: #1268c5;
+  color: white;
+  font-size: 16px;
+}
+button:disabled { opacity: .5; }
+#status {
+  margin-top: 15px;
+  font-size: 14px;
+  color: #52677e;
+}
+</style>
+</head>
+<body>
+<main>
+<h2>🔊 صدای فارسی مهراوین</h2>
+<p>آزمایش موتور مستقل تبدیل متن به گفتار</p>
+
+<textarea id="text">سلام، من مهراوین هستم. خوشحالم که صدای فارسی من را آزمایش می‌کنی.</textarea>
+
+<div>
+<button id="speak" disabled>پخش صدا</button>
+<button id="stop">توقف</button>
+</div>
+
+<p id="status">در حال بارگذاری موتور صدا...</p>
+</main>
+
+<script>
+const BASE =
+"https://raw.githubusercontent.com/gyroing/Persian-Piper-TTS-WebAssembly/master/";
+
+let tts = null;
+let audioContext = null;
+let currentSource = null;
+
+const statusBox = document.getElementById("status");
+const speakButton = document.getElementById("speak");
+
+function status(message) {
+  statusBox.textContent = message;
+}
+
+window.Module = {
+  locateFile(path) {
+    return BASE + path;
+  },
+
+  onRuntimeInitialized() {
+    try {
+      if (typeof initSherpaOnnxOfflineTts !== "function") {
+        throw new Error("تابع راه‌اندازی موتور پیدا نشد");
+      }
+
+      tts = initSherpaOnnxOfflineTts();
+
+      if (!tts) {
+        throw new Error("موتور صدا آماده نشد");
+      }
+
+      speakButton.disabled = false;
+      status("موتور آماده است. متن را برای پخش انتخاب کن.");
+    } catch (error) {
+      status("خطا در راه‌اندازی: " + error.message);
+    }
+  },
+
+  onAbort(error) {
+    status("خطای بارگذاری موتور: " + error);
+  }
+};
+
+function loadScript(path) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = BASE + path;
+    script.onload = resolve;
+    script.onerror = () => reject(
+      new Error("بارگذاری فایل ناموفق بود: " + path)
+    );
+    document.head.appendChild(script);
+  });
+}
+
+async function startEngine() {
+  try {
+    await loadScript("sherpa-onnx.js");
+    await loadScript("sherpa-onnx-wasm-main.js");
+  } catch (error) {
+    status("خطای دریافت فایل‌ها: " + error.message);
+  }
+}
+
+speakButton.addEventListener("click", async () => {
+  const text = document.getElementById("text").value.trim();
+
+  if (!text || !tts) return;
+
+  try {
+    speakButton.disabled = true;
+    status("در حال تولید صدای فارسی...");
+
+    if (!audioContext) {
+      audioContext = new AudioContext();
+    }
+
+    await audioContext.resume();
+
+    if (currentSource) {
+      currentSource.stop();
+      currentSource = null;
+    }
+
+    const audio = tts.generate({
+      text: text,
+      sid: 0,
+      speed: 1
+    });
+
+    if (!audio || !audio.samples) {
+      throw new Error("صدایی تولید نشد");
+    }
+
+    const sampleRate = audio.sampleRate || tts.sampleRate;
+    const buffer = audioContext.createBuffer(
+      1,
+      audio.samples.length,
+      sampleRate
+    );
+
+    buffer.copyToChannel(
+      Float32Array.from(audio.samples),
+      0
+    );
+
+    currentSource = audioContext.createBufferSource();
+    currentSource.buffer = buffer;
+    currentSource.connect(audioContext.destination);
+
+    currentSource.onended = () => {
+      currentSource = null;
+      speakButton.disabled = false;
+      status("پخش صدا تمام شد.");
+    };
+
+    currentSource.start();
+    status("در حال پخش صدای مهراوین...");
+  } catch (error) {
+    speakButton.disabled = false;
+    status("خطای پخش صدا: " + error.message);
+  }
+});
+
+document.getElementById("stop").addEventListener("click", () => {
+  if (currentSource) {
+    currentSource.stop();
+    currentSource = null;
+  }
+  speakButton.disabled = !tts;
+  status("پخش متوقف شد.");
+});
+
+startEngine();
+</script>
+</body>
+</html>
